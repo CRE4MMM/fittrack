@@ -114,8 +114,8 @@ git push -u origin fitur-nama-fitur
 | Nama | NIM | GitHub |
 | --- | --- | --- |
 | Muhammad Haidar Iqbaal | 108052500049 | [@CRE4MMM](https://github.com/CRE4MMM) |
-| _isi nama_ | _isi NIM_ | _isi akun_ |
-| _isi nama_ | _isi NIM_ | _isi akun_ |
-| _isi nama_ | _isi NIM_ | _isi akun_ |
+| Rafaelino Widya Syahputra | 108052500106 | [@SkyDreams21](https://github.com/SkyDreams21) |
+| Muhammad Akbar Lutfiansyah | 108052500084 | [@akbar271006](https://github.com/akbar271006) |
+| Faiz Firjatullah Nuraisma | 108052500045 | [@faizfirjatullah](https://github.com/faizfirjatullah) |
 
 Dosen pengampu: Purnama Anaking, S.Kom., M.Kom.
