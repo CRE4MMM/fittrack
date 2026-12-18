@@ -16,21 +16,21 @@ Orang yang rutin berolahraga tanpa band atau jam pintar tidak punya tempat yang 
 
 Semua pengguna setara, dan setiap pengguna hanya bisa melihat dan mengubah datanya sendiri.
 
-| Fitur | Status |
-| --- | --- |
-| Sign-up, sign-in, logout | Selesai |
-| Dashboard pribadi (total latihan, durasi, kalori minggu ini) | Selesai (progres target menyusul) |
-| Mode gelap dan tampilan responsif | Selesai |
-| Edit profil dan foto | Selesai |
-| CRUD log latihan dengan foto bukti | Belum |
-| CRUD pengukuran tubuh | Belum |
-| CRUD target (status dihitung dari data) | Belum |
-| Daftar kategori dan latihan | Belum |
-| Grafik tren berat badan dan durasi latihan per minggu | Belum |
-| Unduh riwayat sebagai PDF dan Excel | Belum |
-| Template latihan ("Catat dari template") | Belum |
-| Streak dan ringkasan mingguan | Belum |
-| Rekor pribadi | Belum |
+| Fitur |
+| --- |
+| Sign-up, sign-in, logout |
+| Dashboard pribadi (total latihan, durasi, kalori minggu ini) |
+| Mode gelap dan tampilan responsif |
+| Edit profil dan foto |
+| CRUD log latihan dengan foto bukti |
+| CRUD pengukuran tubuh |
+| CRUD target (status dihitung dari data) |
+| Daftar kategori dan latihan |
+| Grafik tren berat badan dan durasi latihan per minggu |
+| Unduh riwayat sebagai PDF dan Excel |
+| Template latihan ("Catat dari template") |
+| Streak dan ringkasan mingguan |
+| Rekor pribadi |
 
 ## Teknologi
 
