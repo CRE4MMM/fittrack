@@ -19,7 +19,14 @@
                         <li class="nav-item"><a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a></li>
                     </ul>
                     <div class="d-flex align-items-center gap-2">
-                        <span>{{ auth()->user()->nama }}</span>
+                        <a href="{{ route('profil.edit') }}" class="d-flex align-items-center gap-2 text-decoration-none text-body">
+                            @if (auth()->user()->foto_profil)
+                                <img src="{{ asset('storage/'.auth()->user()->foto_profil) }}" alt="" class="rounded-circle object-fit-cover" width="28" height="28">
+                            @else
+                                <i class="bi bi-person-circle fs-5"></i>
+                            @endif
+                            {{ auth()->user()->nama }}
+                        </a>
                         <form method="POST" action="{{ route('tema') }}">
                             @csrf
                             <button class="btn btn-sm btn-outline-secondary">
