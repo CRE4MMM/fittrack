@@ -90,25 +90,6 @@ php artisan serve
 
 Buka http://127.0.0.1:8000. Akun demo: `demo@fittrack.test` dengan password `password`.
 
-## Alur kerja tim
-
-- Setiap fitur dikerjakan di branch sendiri, bukan langsung di `main`.
-- Branch digabung ke `main` lewat pull request yang diperiksa anggota lain.
-
-```bash
-git switch -c fitur-nama-fitur
-git add .
-git commit -m "Pesan commit"
-git push -u origin fitur-nama-fitur
-```
-
-| Anggota | Branch | Cakupan |
-| --- | --- | --- |
-| 1 | `fitur-log-latihan` | CRUD log, foto bukti, daftar latihan, rekor pribadi |
-| 2 | `fitur-pengukuran-grafik` | Pengukuran tubuh, grafik, streak dan ringkasan mingguan |
-| 3 | `fitur-target-template` | Target, progres di dashboard, template latihan |
-| 4 | `fitur-profil-laporan` | Profil dan foto, unduh PDF dan Excel |
-
 ## Anggota kelompok
 
 | Nama | NIM | GitHub |
