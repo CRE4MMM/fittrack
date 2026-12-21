@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\TemaController;
+use App\Http\Controllers\LogLatihanController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -25,10 +26,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/profil/password', [ProfilController::class, 'password'])->name('profil.password');
     Route::delete('/profil/foto', [ProfilController::class, 'hapusFoto'])->name('profil.foto.hapus');
 
-    // Halaman contoh (hanya tampilan). Ganti dengan controller saat fiturnya dibuat.
-    Route::view('/log-latihan', 'log.index')->name('log-latihan.index');
-    Route::view('/log-latihan/create', 'log.create')->name('log-latihan.create');
-    Route::view('/log-latihan/{id}/edit', 'log.edit')->name('log-latihan.edit');
+    Route::resource('log-latihan', LogLatihanController::class)
+    ->parameters(['log-latihan' => 'log'])
+    ->except('show');
 
     Route::view('/pengukuran-tubuh', 'pengukuran.index')->name('pengukuran-tubuh.index');
     Route::view('/pengukuran-tubuh/create', 'pengukuran.create')->name('pengukuran-tubuh.create');

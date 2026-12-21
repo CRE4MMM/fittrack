@@ -2,16 +2,6 @@
 @section('title', 'Log latihan')
 
 @section('content')
-@php
-    $log = [
-        ['19/12/2026', 'Lari', 'Kardio', 30, '4,5 km', 300, true],
-        ['18/12/2026', 'Push up', 'Kekuatan', 15, '60 kali', 105, false],
-        ['17/12/2026', 'Yoga', 'Senam & Fleksibilitas', 40, '-', 120, false],
-        ['16/12/2026', 'Jalan kaki', 'Kardio', 45, '3,2 km', 180, true],
-        ['14/12/2026', 'Bersepeda', 'Kardio', 60, '15 km', 420, false],
-    ];
-@endphp
-
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Log latihan</h1>
     <div class="d-flex gap-2">
@@ -22,28 +12,29 @@
     </div>
 </div>
 
-@include('partials.prototipe')
-
-<div class="card mb-3">
+<form method="GET" action="{{ route('log-latihan.index') }}" class="card mb-3">
     <div class="card-body">
         <div class="row g-2">
             <div class="col-12 col-md-4">
-                <input type="search" class="form-control" placeholder="Cari latihan atau catatan" aria-label="Cari">
+                <input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari latihan atau catatan" aria-label="Cari">
             </div>
             <div class="col-6 col-md-2">
-                <select class="form-select" aria-label="Kategori">
-                    <option>Semua kategori</option>
-                    <option>Kardio</option>
-                    <option>Kekuatan</option>
-                    <option>Senam &amp; Fleksibilitas</option>
+                <select name="kategori" class="form-select" aria-label="Kategori">
+                    <option value="">Semua kategori</option>
+                    @foreach ($daftarKategori as $kategori)
+                        <option value="{{ $kategori->id }}" @selected(request('kategori') == $kategori->id)>{{ $kategori->nama }}</option>
+                    @endforeach
                 </select>
             </div>
-            <div class="col-6 col-md-2"><input type="date" class="form-control" aria-label="Dari tanggal"></div>
-            <div class="col-6 col-md-2"><input type="date" class="form-control" aria-label="Sampai tanggal"></div>
-            <div class="col-6 col-md-2"><button class="btn btn-outline-primary w-100">Terapkan</button></div>
+            <div class="col-6 col-md-2"><input type="date" name="dari" value="{{ request('dari') }}" class="form-control" aria-label="Dari tanggal"></div>
+            <div class="col-6 col-md-2"><input type="date" name="sampai" value="{{ request('sampai') }}" class="form-control" aria-label="Sampai tanggal"></div>
+            <div class="col-6 col-md-2 d-flex gap-2">
+                <button class="btn btn-outline-primary flex-grow-1">Terapkan</button>
+                <a href="{{ route('log-latihan.index') }}" class="btn btn-outline-secondary" aria-label="Atur ulang"><i class="bi bi-x-lg"></i></a>
+            </div>
         </div>
     </div>
-</div>
+</form>
 
 <div class="card">
     <div class="table-responsive">
@@ -55,31 +46,45 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($log as [$tanggal, $latihan, $kategori, $durasi, $jarak, $kalori, $foto])
+                @forelse ($log as $item)
                     <tr>
-                        <td>{{ $tanggal }}</td>
-                        <td>{{ $latihan }}<div class="small text-body-secondary">{{ $kategori }}</div></td>
-                        <td>{{ $durasi }} menit</td>
-                        <td>{{ $jarak }}</td>
-                        <td>{{ $kalori }} kkal</td>
-                        <td>{!! $foto ? '<i class="bi bi-image text-success"></i>' : '<span class="text-body-secondary">-</span>' !!}</td>
+                        <td>{{ $item->tanggal->format('d/m/Y') }}</td>
+                        <td>
+                            {{ $item->latihan->nama_latihan }}
+                            <div class="small text-body-secondary">{{ $item->latihan->kategori->nama }}</div>
+                        </td>
+                        <td>{{ $item->durasi }} menit</td>
+                        <td>
+                            @if ($item->jarak !== null) {{ rtrim(rtrim(number_format($item->jarak, 2, ',', '.'), '0'), ',') }} km @endif
+                            @if ($item->repetisi !== null) {{ $item->repetisi }} kali @endif
+                            @if ($item->jarak === null && $item->repetisi === null) - @endif
+                        </td>
+                        <td>{{ number_format($item->kalori_terbakar, 0, ',', '.') }} kkal</td>
+                        <td>
+                            @if ($item->foto_bukti)
+                                <a href="{{ asset('storage/'.$item->foto_bukti) }}" target="_blank" rel="noopener" aria-label="Lihat foto bukti"><i class="bi bi-image text-success"></i></a>
+                            @else
+                                <span class="text-body-secondary">-</span>
+                            @endif
+                        </td>
                         <td class="text-end text-nowrap">
-                            <a href="{{ route('log-latihan.edit', 1) }}" class="btn btn-sm btn-outline-secondary" aria-label="Ubah"><i class="bi bi-pencil"></i></a>
-                            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalHapus" aria-label="Hapus"><i class="bi bi-trash"></i></button>
+                            <a href="{{ route('log-latihan.edit', $item) }}" class="btn btn-sm btn-outline-secondary" aria-label="Ubah"><i class="bi bi-pencil"></i></a>
+                            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalHapus" data-action="{{ route('log-latihan.destroy', $item) }}" aria-label="Hapus"><i class="bi bi-trash"></i></button>
                         </td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr>
+                        <td colspan="7" class="text-center text-body-secondary py-4">
+                            Belum ada latihan yang cocok. <a href="{{ route('log-latihan.create') }}">Catat latihan pertama</a>.
+                        </td>
+                    </tr>
+                @endforelse
             </tbody>
         </table>
     </div>
-    <div class="card-footer d-flex justify-content-between align-items-center">
-        <small class="text-body-secondary">Menampilkan 5 dari 20 latihan</small>
-        <ul class="pagination pagination-sm mb-0">
-            <li class="page-item disabled"><span class="page-link">Sebelumnya</span></li>
-            <li class="page-item active"><span class="page-link">1</span></li>
-            <li class="page-item"><a class="page-link" href="#">2</a></li>
-            <li class="page-item"><a class="page-link" href="#">Berikutnya</a></li>
-        </ul>
+    <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <small class="text-body-secondary">Menampilkan {{ $log->firstItem() ?? 0 }} sampai {{ $log->lastItem() ?? 0 }} dari {{ $log->total() }} latihan</small>
+        {{ $log->links('pagination::bootstrap-5') }}
     </div>
 </div>
 
@@ -91,6 +96,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <div class="modal-body">
+                <div class="alert alert-info mb-3">Fitur ini dikerjakan bersama template latihan.</div>
                 <label for="pilihTemplate" class="form-label">Template</label>
                 <select id="pilihTemplate" class="form-select mb-3">
                     <option>Lari pagi + peregangan</option>
@@ -99,7 +105,6 @@
                 </select>
                 <label for="tanggalTemplate" class="form-label">Tanggal</label>
                 <input type="date" id="tanggalTemplate" class="form-control" value="{{ date('Y-m-d') }}">
-                <div class="form-text">Setiap latihan di dalam template akan dicatat sebagai satu baris log.</div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>

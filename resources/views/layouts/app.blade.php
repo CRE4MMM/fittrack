@@ -86,11 +86,33 @@
             <div class="modal-body">Data yang dihapus tidak bisa dikembalikan.</div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Hapus</button>
+                <form method="POST" id="formHapus" action="">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn btn-danger">Hapus</button>
+                </form>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('modalHapus');
+        const form = document.getElementById('formHapus');
+
+        modal.addEventListener('show.bs.modal', function (e) {
+            form.setAttribute('action', e.relatedTarget?.dataset.action ?? '');
+        });
+
+        form.addEventListener('submit', function (e) {
+            if (! form.getAttribute('action')) {
+                e.preventDefault();
+                bootstrap.Modal.getInstance(modal).hide();
+            }
+        });
+    });
+</script>
 
 @stack('scripts')
 @sweetAlert
