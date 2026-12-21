@@ -3,7 +3,13 @@
 
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0">Grafik tren</h1>
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <span class="stat-icon"><i class="bi bi-graph-up-arrow"></i></span>
+        <div>
+            <h1 class="fit-title h3 mb-0">Grafik</h1>
+            <p class="text-body-secondary mb-0">Perkembangan latihan dan tubuhmu</p>
+        </div>
+    </div>
     <select class="form-select w-auto" aria-label="Rentang waktu">
         <option>8 minggu terakhir</option>
         <option>4 minggu terakhir</option>
@@ -40,6 +46,12 @@
         Chart.defaults.borderColor = 'rgba(128, 128, 128, 0.25)';
 
         const pilihan = { responsive: true, maintainAspectRatio: false };
+
+        const css = getComputedStyle(document.documentElement);
+        const hijau = css.getPropertyValue('--fit-primary').trim();
+        const oranye = '#f97316';
+        Chart.defaults.font.family = "'Plus Jakarta Sans Variable', system-ui, sans-serif";
+        Chart.defaults.color = css.getPropertyValue('--bs-secondary-color').trim();
 
         new Chart(document.getElementById('grafikBerat'), {
             type: 'line',

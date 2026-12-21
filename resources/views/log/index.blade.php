@@ -3,7 +3,13 @@
 
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0">Log latihan</h1>
+    <div class="d-flex align-items-center gap-3">
+        <span class="stat-icon"><i class="bi bi-journal-check"></i></span>
+        <div>
+            <h1 class="fit-title h3 mb-0">Log latihan</h1>
+            <p class="text-body-secondary mb-0">Riwayat latihan dan kalori yang terbakar</p>
+        </div>
+    </div>
     <div class="d-flex gap-2">
         <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalTemplate">
             <i class="bi bi-collection"></i> Catat dari template
@@ -51,7 +57,7 @@
                         <td>{{ $item->tanggal->format('d/m/Y') }}</td>
                         <td>
                             {{ $item->latihan->nama_latihan }}
-                            <div class="small text-body-secondary">{{ $item->latihan->kategori->nama }}</div>
+                            <div class="mt-1"><span class="fit-chip">{{ $item->latihan->kategori->nama }}</span></div>
                         </td>
                         <td>{{ $item->durasi }} menit</td>
                         <td>
@@ -59,7 +65,11 @@
                             @if ($item->repetisi !== null) {{ $item->repetisi }} kali @endif
                             @if ($item->jarak === null && $item->repetisi === null) - @endif
                         </td>
-                        <td>{{ number_format($item->kalori_terbakar, 0, ',', '.') }} kkal</td>
+                        <td class="text-nowrap">
+                            <i class="bi bi-fire text-accent"></i>
+                            <span class="fw-semibold">{{ number_format($item->kalori_terbakar, 0, ',', '.') }}</span>
+                            <span class="text-body-secondary small">kkal</span>
+                        </td>
                         <td>
                             @if ($item->foto_bukti)
                                 <a href="{{ asset('storage/'.$item->foto_bukti) }}" target="_blank" rel="noopener" aria-label="Lihat foto bukti"><i class="bi bi-image text-success"></i></a>
@@ -74,8 +84,12 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center text-body-secondary py-4">
-                            Belum ada latihan yang cocok. <a href="{{ route('log-latihan.create') }}">Catat latihan pertama</a>.
+                        <td colspan="7">
+                            <div class="fit-empty">
+                                <i class="bi bi-emoji-smile"></i>
+                                <p class="mb-2">Belum ada latihan yang cocok.</p>
+                                <a href="{{ route('log-latihan.create') }}" class="btn btn-primary btn-sm">Catat latihan pertama</a>
+                            </div>
                         </td>
                     </tr>
                 @endforelse
@@ -84,7 +98,7 @@
     </div>
     <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
         <small class="text-body-secondary">Menampilkan {{ $log->firstItem() ?? 0 }} sampai {{ $log->lastItem() ?? 0 }} dari {{ $log->total() }} latihan</small>
-        {{ $log->links('pagination::bootstrap-5') }}
+        <div class="fit-pagination">{{ $log->links('pagination::bootstrap-5') }}</div>
     </div>
 </div>
 

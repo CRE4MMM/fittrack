@@ -13,7 +13,13 @@
 @endphp
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0">Target</h1>
+    <div class="d-flex align-items-center gap-3">
+        <span class="stat-icon"><i class="bi bi-bullseye"></i></span>
+        <div>
+            <h1 class="fit-title h3 mb-0">Target</h1>
+            <p class="text-body-secondary mb-0">Tetapkan tujuan dan lihat progresnya</p>
+        </div>
+    </div>
     <a href="{{ route('target.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah target</a>
 </div>
 

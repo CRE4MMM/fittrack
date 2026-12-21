@@ -11,7 +11,13 @@
 @endphp
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0">Daftar latihan</h1>
+    <div class="d-flex align-items-center gap-3">
+        <span class="stat-icon"><i class="bi bi-list-ul"></i></span>
+        <div>
+            <h1 class="fit-title h3 mb-0">Daftar latihan</h1>
+            <p class="text-body-secondary mb-0">Katalog latihan dan kalori per menit</p>
+        </div>
+    </div>
     <input type="search" class="form-control w-auto" placeholder="Cari latihan" aria-label="Cari latihan">
 </div>
 

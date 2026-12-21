@@ -2,14 +2,30 @@
 @section('title', 'Dashboard')
 
 @section('content')
-<h1 class="h3 mb-3">Minggu ini</h1>
+<section class="fit-hero mb-4">
+    <p class="mb-1 small text-uppercase fw-semibold">{{ now()->translatedFormat('l, d F Y') }}</p>
+    <h1 class="fit-title h2 mb-2">Halo, {{ \Illuminate\Support\Str::of(auth()->user()->nama)->before(' ') }}!</h1>
+    <p class="mb-3">Catat latihanmu hari ini dan kejar target minggu ini.</p>
+    <a href="{{ route('log-latihan.create') }}" class="btn btn-light fw-semibold">
+        <i class="bi bi-plus-lg"></i> Catat latihan
+    </a>
+</section>
+
+<h2 class="h5 fw-bold mb-3">Minggu ini</h2>
 <div class="row g-3">
-    @foreach (['Total latihan' => $totalLatihan, 'Durasi (menit)' => $totalDurasi, 'Kalori terbakar' => $totalKalori] as $label => $nilai)
+    @foreach ([
+        ['Total latihan', $totalLatihan, 'bi-activity', ''],
+        ['Durasi (menit)', $totalDurasi, 'bi-stopwatch', ''],
+        ['Kalori terbakar', $totalKalori, 'bi-fire', 'accent'],
+    ] as [$label, $nilai, $ikon, $warna])
         <div class="col-12 col-md-4">
-            <div class="card">
-                <div class="card-body">
-                    <div class="text-body-secondary">{{ $label }}</div>
-                    <div class="fs-2 fw-bold">{{ $nilai }}</div>
+            <div class="card h-100 card-hover">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="stat-icon {{ $warna }}"><i class="bi {{ $ikon }}"></i></span>
+                    <div>
+                        <div class="text-body-secondary small">{{ $label }}</div>
+                        <div class="fs-2 fw-bold lh-1">{{ $nilai }}</div>
+                    </div>
                 </div>
             </div>
         </div>

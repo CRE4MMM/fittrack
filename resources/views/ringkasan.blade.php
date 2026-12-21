@@ -12,7 +12,13 @@
     ];
 @endphp
 
-<h1 class="h3 mb-3">Streak dan ringkasan mingguan</h1>
+<div class="d-flex align-items-center gap-3 mb-4">
+    <span class="stat-icon accent"><i class="bi bi-fire"></i></span>
+    <div>
+        <h1 class="fit-title h3 mb-0">Streak dan ringkasan</h1>
+        <p class="text-body-secondary mb-0">Konsistensi latihanmu</p>
+    </div>
+</div>
 
 @include('partials.prototipe')
 
