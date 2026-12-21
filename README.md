@@ -1,102 +1,158 @@
 # FitTrack
 
-Pencatat olahraga dan kesehatan pribadi berbasis web, dibangun dengan Laravel 13.
-Final Project (UAS) mata kuliah Pengembangan Aplikasi Web, Telkom University Surabaya.
+**FitTrack** is a web-based personal fitness and health tracker built with Laravel 13. It helps users record workouts, monitor body measurements, track fitness goals, and visualize their progress in one place.
 
-- **SDG:** 3 (Kehidupan Sehat dan Sejahtera)
-- **URL web online:** _belum tersedia_
+## Overview
 
-## Latar belakang
+FitTrack is designed for people who exercise without relying on smartwatches or fitness bands. Users can manually record their activities and monitor their progress through a personal dashboard.
 
-Orang yang rutin berolahraga tanpa band atau jam pintar tidak punya tempat yang rapi untuk mencatat latihan, ukuran tubuh, dan targetnya, sehingga progres tidak terlihat dan motivasi turun. FitTrack menyediakan satu tempat untuk mencatat semuanya, gratis dan tidak terkunci merek perangkat.
+**Target users:** Students and young professionals who want to manage their fitness activities and health progress.
 
-**Target pengguna:** mahasiswa dan pekerja muda yang berolahraga (jalan, lari, treadmill, gym, senam, latihan di rumah) tanpa perangkat pelacak otomatis.
+**SDG Alignment:** Goal 3 – Good Health and Well-Being.
 
-## Fitur
+## Features
 
-Semua pengguna setara, dan setiap pengguna hanya bisa melihat dan mengubah datanya sendiri.
+- **Authentication** – User registration, login, and logout.
+- **Personal Dashboard** – Overview of workout statistics, duration, and calories.
+- **Workout Management** – Create, view, update, and delete workout records, including photo evidence.
+- **Body Measurements** – Track body weight and other physical measurements.
+- **Fitness Goals** – Create and monitor personal fitness targets.
+- **Workout Categories** – Browse available workout categories and activities.
+- **Progress Charts** – Visualize weight trends and weekly workout duration.
+- **Data Export** – Download workout history in PDF and Excel formats.
+- **Workout Templates** – Save and reuse workout routines.
+- **Activity Tracking** – Monitor workout streaks, weekly summaries, and personal records.
+- **User Profile** – Manage personal information and profile pictures.
+- **Responsive UI** – Mobile-friendly interface with dark mode support.
 
-| Fitur |
-| --- |
-| Sign-up, sign-in, logout |
-| Dashboard pribadi (total latihan, durasi, kalori minggu ini) |
-| Mode gelap dan tampilan responsif |
-| Edit profil dan foto |
-| CRUD log latihan dengan foto bukti |
-| CRUD pengukuran tubuh |
-| CRUD target (status dihitung dari data) |
-| Daftar kategori dan latihan |
-| Grafik tren berat badan dan durasi latihan per minggu |
-| Unduh riwayat sebagai PDF dan Excel |
-| Template latihan ("Catat dari template") |
-| Streak dan ringkasan mingguan |
-| Rekor pribadi |
+Each user can only access and manage their own personal data.
 
-## Teknologi
+## Tech Stack
 
-- Laravel 13, PHP 8.3 atau lebih baru
-- MariaDB (XAMPP), memakai driver `mysql`
-- Bootstrap 5 dan Bootstrap Icons lewat Vite
-- Package tambahan:
-  - `yajra/laravel-datatables-oracle` (tabel data)
-  - `realrashid/sweet-alert` (notifikasi)
-  - `maatwebsite/excel` (ekspor Excel)
-  - `barryvdh/laravel-dompdf` (ekspor PDF)
-  - `chart.js` (grafik)
+| Technology | Purpose |
+|---|---|
+| Laravel 13 | Backend framework |
+| PHP 8.3+ | Programming language |
+| MariaDB / MySQL | Database |
+| Bootstrap 5 | Frontend framework |
+| Bootstrap Icons | Interface icons |
+| Vite | Frontend asset bundling |
+| Chart.js | Data visualization |
+| Yajra DataTables | Data table management |
+| SweetAlert | Notifications |
+| Laravel Excel | Excel export |
+| Laravel DomPDF | PDF export |
 
-## Rancangan database
+## Database Structure
 
-Delapan tabel: `users`, `kategori_latihan`, `latihan`, `log_latihan`, `pengukuran_tubuh`, `target`, `template_latihan`, `template_latihan_item`.
+FitTrack uses eight main database tables:
 
-Relasi:
+- `users`
+- `kategori_latihan`
+- `latihan`
+- `log_latihan`
+- `pengukuran_tubuh`
+- `target`
+- `template_latihan`
+- `template_latihan_item`
 
-- `users` 1-N `log_latihan`, `pengukuran_tubuh`, `target`, dan `template_latihan`
-- `kategori_latihan` 1-N `latihan`
-- `latihan` 1-N `log_latihan` dan `template_latihan_item`
-- `template_latihan` 1-N `template_latihan_item`
+The database is structured using one-to-many relationships to connect users, workout activities, categories, measurements, goals, and workout templates.
 
-## Menjalankan di komputer sendiri
+## Installation
 
-Prasyarat: PHP 8.3+, Composer, Node.js, dan MySQL/MariaDB (misalnya XAMPP).
+### Requirements
 
-```bash
-git clone https://github.com/CRE4MMM/fittrack.git
-cd fittrack
-composer install
-npm install
-copy .env.example .env       # Windows. Di Linux/macOS: cp .env.example .env
-php artisan key:generate
-```
+- PHP 8.3 or newer
+- Composer
+- Node.js and npm
+- MySQL or MariaDB
 
-Buka `.env`, lalu pastikan bagian database seperti ini:
+### Setup
 
-```ini
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=fittrack
-DB_USERNAME=root
-DB_PASSWORD=
-```
+1. Clone the repository:
 
-Nyalakan MySQL di XAMPP, lalu:
+   ```bash
+   git clone https://github.com/CRE4MMM/fittrack.git
+   cd fittrack
+   ```
 
-```bash
-php artisan storage:link
-php artisan migrate --seed
-npm run build
-php artisan serve
-```
+2. Install dependencies:
 
-Buka http://127.0.0.1:8000. Akun demo: `demo@fittrack.test` dengan password `password`.
+   ```bash
+   composer install
+   npm install
+   ```
 
-## Anggota kelompok
+3. Create the environment file:
 
-| Nama | NIM | GitHub |
-| --- | --- | --- |
-| Muhammad Haidar Iqbaal | 108052500049 | [@CRE4MMM](https://github.com/CRE4MMM) |
-| Rafaelino Widya Syahputra | 108052500106 | [@SkyDreams21](https://github.com/SkyDreams21) |
-| Muhammad Akbar Lutfiansyah | 108052500084 | [@akbar271006](https://github.com/akbar271006) |
-| Faiz Firjatullah Nuraisma | 108052500045 | [@faizfirjatullah](https://github.com/faizfirjatullah) |
+   ```bash
+   cp .env.example .env
+   ```
 
-Dosen pengampu: Purnama Anaking, S.Kom., M.Kom.
+   On Windows CMD:
+
+   ```cmd
+   copy .env.example .env
+   ```
+
+4. Generate the application key:
+
+   ```bash
+   php artisan key:generate
+   ```
+
+5. Configure your database in the `.env` file:
+
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=fittrack
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+6. Create a database named `fittrack` in MySQL or MariaDB.
+
+7. Run migrations and seeders:
+
+   ```bash
+   php artisan migrate --seed
+   ```
+
+8. Create the storage symbolic link:
+
+   ```bash
+   php artisan storage:link
+   ```
+
+9. Build frontend assets:
+
+   ```bash
+   npm run build
+   ```
+
+10. Start the development server:
+
+    ```bash
+    php artisan serve
+    ```
+
+11. Open the application:
+
+    ```text
+    http://127.0.0.1:8000
+    ```
+
+## Project Team
+
+| Name | GitHub |
+|---|---|
+| Muhammad Haidar Iqbaal | [@CRE4MMM](https://github.com/CRE4MMM) |
+| Rafaelino Widya Syahputra | [@SkyDreams21](https://github.com/SkyDreams21) |
+| Muhammad Akbar Lutfiansyah | [@akbar271006](https://github.com/akbar271006) |
+| Faiz Firjatullah Nuraisma | [@faizfirjatullah](https://github.com/faizfirjatullah) |
+
+---
+
+**FitTrack** – Track your activities. Monitor your progress. Stay healthy.
