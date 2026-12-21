@@ -17,7 +17,7 @@
                         @else
                             <i class="bi bi-person-circle display-1 text-body-secondary"></i>
                         @endif
-                        <div class="grow">
+                        <div class="flex-grow-1">
                             <label for="foto" class="form-label">Foto profil</label>
                             <input type="file" id="foto" name="foto" accept="image/*" class="form-control @error('foto') is-invalid @enderror">
                             @error('foto') <div class="invalid-feedback">{{ $message }}</div> @enderror
