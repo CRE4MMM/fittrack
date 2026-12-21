@@ -87,7 +87,7 @@
 </main>
 
 <footer class="container text-center text-body-secondary small pb-4">
-    FitTrack &middot; mendukung SDG 3: kehidupan sehat dan sejahtera
+    FitTrack
 </footer>
 
 <div class="modal fade" id="modalHapus" tabindex="-1" aria-hidden="true">
