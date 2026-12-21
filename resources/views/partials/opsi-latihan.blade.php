@@ -1,16 +1,14 @@
 @php
-    $katalog = [
-        'Kardio' => ['Jalan kaki', 'Lari', 'Treadmill', 'Bersepeda'],
-        'Kekuatan' => ['Push up', 'Sit up', 'Squat', 'Angkat beban'],
-        'Senam & Fleksibilitas' => ['Senam aerobik', 'Yoga', 'Peregangan'],
-    ];
+    $katalog = \App\Models\KategoriLatihan::with('latihan')->orderBy('nama')->get();
     $dipilih = $dipilih ?? null;
 @endphp
 <option value="">Pilih latihan</option>
-@foreach ($katalog as $kategori => $daftar)
-    <optgroup label="{{ $kategori }}">
-        @foreach ($daftar as $nama)
-            <option value="{{ $nama }}" @selected($dipilih === $nama)>{{ $nama }}</option>
+@foreach ($katalog as $kategori)
+    <optgroup label="{{ $kategori->nama }}">
+        @foreach ($kategori->latihan->sortBy('nama_latihan') as $latihan)
+            <option value="{{ $latihan->id }}" data-kalori="{{ $latihan->kalori_per_menit }}" @selected((string) $dipilih === (string) $latihan->id)>
+                {{ $latihan->nama_latihan }}
+            </option>
         @endforeach
     </optgroup>
 @endforeach
