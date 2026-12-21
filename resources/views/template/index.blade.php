@@ -11,7 +11,13 @@
 @endphp
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0">Template latihan</h1>
+    <div class="d-flex align-items-center gap-3">
+        <span class="stat-icon"><i class="bi bi-collection"></i></span>
+        <div>
+            <h1 class="fit-title h3 mb-0">Template latihan</h1>
+            <p class="text-body-secondary mb-0">Susunan latihan yang bisa dipakai ulang</p>
+        </div>
+    </div>
     <a href="{{ route('template-latihan.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Buat template</a>
 </div>
 
