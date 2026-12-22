@@ -86,7 +86,13 @@ class TemplateLatihanController extends Controller
                     'durasi' => $i->durasi_default,
                     'jarak' => $i->jarak_default,
                     'repetisi' => $i->repetisi_default,
-                    'kalori_terbakar' => (int) round($i->durasi_default * $i->latihan->kalori_per_menit),
+                    'kalori_terbakar' => \App\Support\Kalori::hitung(
+                        $request->user(),
+                        $i->latihan,
+                        (int) $i->durasi_default,
+                        $i->jarak_default ? (float) $i->jarak_default : null,
+                        $input['tanggal']
+                    ),
                 ]);
             }
         });

@@ -93,7 +93,7 @@ class LogLatihanController extends Controller
         return redirect()->route('log-latihan.index');
     }
 
-    private function data(Request $request): array
+        private function data(Request $request): array
     {
         $data = $request->validate([
             'latihan_id' => ['required', 'exists:latihan,id'],
@@ -105,8 +105,13 @@ class LogLatihanController extends Controller
             'foto_bukti' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        $kaloriPerMenit = Latihan::findOrFail($data['latihan_id'])->kalori_per_menit;
-        $data['kalori_terbakar'] = (int) round($data['durasi'] * $kaloriPerMenit);
+        $data['kalori_terbakar'] = \App\Support\Kalori::hitung(
+            $request->user(),
+            Latihan::findOrFail($data['latihan_id']),
+            (int) $data['durasi'],
+            isset($data['jarak']) ? (float) $data['jarak'] : null,
+            $data['tanggal']
+        );
         unset($data['foto_bukti']);
 
         return $data;
