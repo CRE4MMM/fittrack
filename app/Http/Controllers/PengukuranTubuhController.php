@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\PengukuranTubuh;
+use Illuminate\Http\Request;
+use RealRashid\SweetAlert\Facades\Alert;
+
+class PengukuranTubuhController extends Controller
+{
+    public function index()
+    {
+        $daftar = PengukuranTubuh::where('user_id', auth()->id())
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('pengukuran.index', compact('daftar'));
+    }
+
+    public function create()
+    {
+        return view('pengukuran.create');
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate($this->aturan());
+        PengukuranTubuh::create($data + ['user_id' => auth()->id()]);
+        Alert::success('Berhasil', 'Pengukuran ditambahkan.');
+
+        return redirect()->route('pengukuran-tubuh.index');
+    }
+
+    public function edit(PengukuranTubuh $pengukuran)
+    {
+        $this->milikSendiri($pengukuran);
+
+        return view('pengukuran.edit', compact('pengukuran'));
+    }
+
+    public function update(Request $request, PengukuranTubuh $pengukuran)
+    {
+        $this->milikSendiri($pengukuran);
+        $pengukuran->update($request->validate($this->aturan()));
+        Alert::success('Berhasil', 'Pengukuran diperbarui.');
+
+        return redirect()->route('pengukuran-tubuh.index');
+    }
+
+    public function destroy(PengukuranTubuh $pengukuran)
+    {
+        $this->milikSendiri($pengukuran);
+        $pengukuran->delete();
+        Alert::success('Berhasil', 'Pengukuran dihapus.');
+
+        return redirect()->route('pengukuran-tubuh.index');
+    }
+
+    private function milikSendiri(PengukuranTubuh $pengukuran): void
+    {
+        abort_unless((int) $pengukuran->user_id === (int) auth()->id(), 404);
+    }
+
+    private function aturan(): array
+    {
+        return [
+            'tanggal' => ['required', 'date', 'before_or_equal:today'],
+            'berat' => ['required', 'numeric', 'between:20,400'],
+            'lingkar_pinggang' => ['nullable', 'numeric', 'between:30,300'],
+            'catatan' => ['nullable', 'string', 'max:1000'],
+        ];
+    }
+}

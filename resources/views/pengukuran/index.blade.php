@@ -3,12 +3,8 @@
 
 @section('content')
 @php
-    $ukuran = [
-        ['19/12/2026', '66,5', '78', 'Pagi, sebelum sarapan'],
-        ['12/12/2026', '67,0', '79', '-'],
-        ['05/12/2026', '67,8', '80', 'Setelah libur akhir pekan'],
-        ['28/11/2026', '68,2', '81', '-'],
-    ];
+    $baru = $daftar->first();
+    $lama = $daftar->first(fn ($u) => $u->tanggal->lte(now()->subDays(30)));
 @endphp
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -22,10 +18,12 @@
     <a href="{{ route('pengukuran-tubuh.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah pengukuran</a>
 </div>
 
-@include('partials.prototipe')
-
 <div class="row g-3 mb-3">
-    @foreach (['Berat terbaru' => '66,5 kg', 'Perubahan 30 hari' => '-1,7 kg', 'Lingkar pinggang' => '78 cm'] as $label => $nilai)
+    @foreach ([
+        'Berat terbaru' => $baru ? $baru->berat . ' kg' : '-',
+        'Perubahan 30 hari' => $baru && $lama ? sprintf('%+.1f kg', $baru->berat - $lama->berat) : '-',
+        'Lingkar pinggang' => $baru?->lingkar_pinggang ? $baru->lingkar_pinggang . ' cm' : '-',
+    ] as $label => $nilai)
         <div class="col-12 col-md-4">
             <div class="card">
                 <div class="card-body">
@@ -44,18 +42,20 @@
                 <tr><th>Tanggal</th><th>Berat (kg)</th><th>Lingkar pinggang (cm)</th><th>Catatan</th><th class="text-end">Aksi</th></tr>
             </thead>
             <tbody>
-                @foreach ($ukuran as [$tanggal, $berat, $pinggang, $catatan])
+                @forelse ($daftar as $u)
                     <tr>
-                        <td>{{ $tanggal }}</td>
-                        <td>{{ $berat }}</td>
-                        <td>{{ $pinggang }}</td>
-                        <td>{{ $catatan }}</td>
+                        <td>{{ $u->tanggal->format('d/m/Y') }}</td>
+                        <td>{{ $u->berat }}</td>
+                        <td>{{ $u->lingkar_pinggang ?? '-' }}</td>
+                        <td>{{ $u->catatan ?? '-' }}</td>
                         <td class="text-end text-nowrap">
-                            <a href="{{ route('pengukuran-tubuh.edit', 1) }}" class="btn btn-sm btn-outline-secondary" aria-label="Ubah"><i class="bi bi-pencil"></i></a>
-                            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalHapus" aria-label="Hapus"><i class="bi bi-trash"></i></button>
+                            <a href="{{ route('pengukuran-tubuh.edit', $u) }}" class="btn btn-sm btn-outline-secondary" aria-label="Ubah"><i class="bi bi-pencil"></i></a>
+                            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalHapus" data-action="{{ route('pengukuran-tubuh.destroy', $u) }}" aria-label="Hapus"><i class="bi bi-trash"></i></button>
                         </td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr><td colspan="5" class="text-center text-body-secondary">Belum ada data.</td></tr>
+                @endforelse
             </tbody>
         </table>
     </div>
