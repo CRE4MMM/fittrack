@@ -22,7 +22,6 @@ class ProfilController extends Controller
             'nama' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'tanggal_lahir' => ['nullable', 'date', 'before:today'],
-            'tinggi_badan' => ['nullable', 'integer', 'between:50,250'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 

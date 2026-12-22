@@ -4,12 +4,23 @@ namespace App\Http\Controllers;
 
 use App\Models\PengukuranTubuh;
 use Illuminate\Http\Request;
+use Yajra\DataTables\Facades\DataTables;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class PengukuranTubuhController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        if ($request->ajax()) {
+            return DataTables::eloquent($request->user()->pengukuranTubuh()->getQuery())
+                ->editColumn('tanggal', fn ($u) => $u->tanggal->format('d/m/Y'))
+                ->editColumn('lingkar_pinggang', fn ($u) => $u->lingkar_pinggang ?? '-')
+                ->editColumn('catatan', fn ($u) => $u->catatan ?? '-')
+                ->addColumn('aksi', fn ($u) => view('pengukuran._aksi', compact('u'))->render())
+                ->rawColumns(['aksi'])
+                ->toJson();
+        }
+
         $daftar = PengukuranTubuh::where('user_id', auth()->id())
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
@@ -23,9 +34,10 @@ class PengukuranTubuhController extends Controller
         return view('pengukuran.create');
     }
 
-    public function store(Request $request)
+     public function store(Request $request)
     {
         $data = $request->validate($this->aturan());
+        $this->simpanTinggi($request);
         PengukuranTubuh::create($data + ['user_id' => auth()->id()]);
         Alert::success('Berhasil', 'Pengukuran ditambahkan.');
 
@@ -42,10 +54,21 @@ class PengukuranTubuhController extends Controller
     public function update(Request $request, PengukuranTubuh $pengukuran)
     {
         $this->milikSendiri($pengukuran);
-        $pengukuran->update($request->validate($this->aturan()));
+        $data = $request->validate($this->aturan());
+        $this->simpanTinggi($request);
+        $pengukuran->update($data);
         Alert::success('Berhasil', 'Pengukuran diperbarui.');
 
         return redirect()->route('pengukuran-tubuh.index');
+    }
+
+    private function simpanTinggi(Request $request): void
+    {
+        $v = $request->validate(['tinggi_badan' => ['nullable', 'integer', 'between:50,250']]);
+
+        if (! empty($v['tinggi_badan'])) {
+            $request->user()->forceFill(['tinggi_badan' => $v['tinggi_badan']])->save();
+        }
     }
 
     public function destroy(PengukuranTubuh $pengukuran)
