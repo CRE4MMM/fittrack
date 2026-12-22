@@ -2,16 +2,6 @@
 @section('title', 'Streak dan ringkasan')
 
 @section('content')
-@php
-    $minggu = ['Sen' => true, 'Sel' => true, 'Rab' => false, 'Kam' => true, 'Jum' => true, 'Sab' => true, 'Min' => null];
-    $banding = [
-        ['Total latihan', '5', '3', '+2'],
-        ['Durasi (menit)', '180', '120', '+60'],
-        ['Kalori terbakar (kkal)', '1.020', '640', '+380'],
-        ['Jarak (km)', '24', '15', '+9'],
-    ];
-@endphp
-
 <div class="d-flex align-items-center gap-3 mb-4">
     <span class="stat-icon accent"><i class="bi bi-fire"></i></span>
     <div>
@@ -20,15 +10,13 @@
     </div>
 </div>
 
-@include('partials.prototipe')
-
 <div class="row g-3 mb-3">
     <div class="col-12 col-md-6">
         <div class="card h-100">
             <div class="card-body">
                 <div class="text-body-secondary">Streak saat ini</div>
-                <div class="display-5 fw-bold"><i class="bi bi-fire text-warning"></i> 4 hari</div>
-                <small class="text-body-secondary">Berolahraga berturut-turut sampai hari ini.</small>
+                <div class="display-5 fw-bold"><i class="bi bi-fire text-warning"></i> {{ $streak }} hari</div>
+                <small class="text-body-secondary">Hari berturut-turut, dihitung sampai hari ini atau kemarin.</small>
             </div>
         </div>
     </div>
@@ -36,8 +24,10 @@
         <div class="card h-100">
             <div class="card-body">
                 <div class="text-body-secondary">Streak terpanjang</div>
-                <div class="display-5 fw-bold"><i class="bi bi-trophy text-warning"></i> 12 hari</div>
-                <small class="text-body-secondary">Tercatat pada November 2026.</small>
+                <div class="display-5 fw-bold"><i class="bi bi-trophy text-warning"></i> {{ $terpanjang }} hari</div>
+                <small class="text-body-secondary">
+                    {{ $akhirTerpanjang ? 'Berakhir pada ' . $akhirTerpanjang->format('d/m/Y') . '.' : 'Belum ada latihan.' }}
+                </small>
             </div>
         </div>
     </div>
@@ -74,7 +64,11 @@
                         <td>{{ $label }}</td>
                         <td class="fw-semibold">{{ $ini }}</td>
                         <td>{{ $lalu }}</td>
-                        <td><span class="badge text-bg-success">{{ $selisih }}</span></td>
+                        <td>
+                            <span class="badge text-bg-{{ $selisih > 0 ? 'success' : ($selisih < 0 ? 'danger' : 'secondary') }}">
+                                {{ $selisih > 0 ? '+' : '' }}{{ $selisih }}
+                            </span>
+                        </td>
                     </tr>
                 @endforeach
             </tbody>
