@@ -29,7 +29,6 @@
                         'nama' => ['Nama', 'text', $user->nama],
                         'email' => ['Email', 'email', $user->email],
                         'tanggal_lahir' => ['Tanggal lahir', 'date', $user->tanggal_lahir?->format('Y-m-d')],
-                        'tinggi_badan' => ['Tinggi badan (cm)', 'number', $user->tinggi_badan],
                     ] as $field => [$label, $type, $nilai])
                         <div class="mb-3">
                             <label for="{{ $field }}" class="form-label">{{ $label }}</label>

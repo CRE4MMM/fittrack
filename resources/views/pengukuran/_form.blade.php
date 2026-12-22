@@ -17,6 +17,11 @@
                     <input type="number" step="0.01" id="berat" name="berat" class="form-control" value="{{ old('berat', $item?->berat) }}">
                 </div>
                 <div class="col-md-4">
+                    <label for="tinggi" class="form-label">Tinggi badan (cm)</label>
+                    <input type="number" id="tinggi" name="tinggi_badan" min="50" max="250" class="form-control" value="{{ old('tinggi_badan', auth()->user()->tinggi_badan) }}">
+                    <div class="form-text">Untuk menghitung BMI.</div>
+                </div>
+                <div class="col-md-4">
                     <label for="pinggang" class="form-label">Lingkar pinggang (cm)</label>
                     <input type="number" step="0.01" id="pinggang" name="lingkar_pinggang" class="form-control" value="{{ old('lingkar_pinggang', $item?->lingkar_pinggang) }}">
                     <div class="form-text">Boleh dikosongkan.</div>

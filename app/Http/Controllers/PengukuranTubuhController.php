@@ -23,9 +23,10 @@ class PengukuranTubuhController extends Controller
         return view('pengukuran.create');
     }
 
-    public function store(Request $request)
+     public function store(Request $request)
     {
         $data = $request->validate($this->aturan());
+        $this->simpanTinggi($request);
         PengukuranTubuh::create($data + ['user_id' => auth()->id()]);
         Alert::success('Berhasil', 'Pengukuran ditambahkan.');
 
@@ -42,10 +43,21 @@ class PengukuranTubuhController extends Controller
     public function update(Request $request, PengukuranTubuh $pengukuran)
     {
         $this->milikSendiri($pengukuran);
-        $pengukuran->update($request->validate($this->aturan()));
+        $data = $request->validate($this->aturan());
+        $this->simpanTinggi($request);
+        $pengukuran->update($data);
         Alert::success('Berhasil', 'Pengukuran diperbarui.');
 
         return redirect()->route('pengukuran-tubuh.index');
+    }
+
+    private function simpanTinggi(Request $request): void
+    {
+        $v = $request->validate(['tinggi_badan' => ['nullable', 'integer', 'between:50,250']]);
+
+        if (! empty($v['tinggi_badan'])) {
+            $request->user()->forceFill(['tinggi_badan' => $v['tinggi_badan']])->save();
+        }
     }
 
     public function destroy(PengukuranTubuh $pengukuran)
