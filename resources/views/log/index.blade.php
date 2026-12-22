@@ -102,29 +102,34 @@
     </div>
 </div>
 
+@php $daftarTemplate = auth()->user()->templateLatihan()->orderBy('nama_template')->get(); @endphp
 <div class="modal fade" id="modalTemplate" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
+        <form method="POST" action="{{ route('template-latihan.catat') }}" class="modal-content">
+            @csrf
             <div class="modal-header">
                 <h2 class="modal-title h5">Catat dari template</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <div class="modal-body">
-                <div class="alert alert-info mb-3">Fitur ini dikerjakan bersama template latihan.</div>
-                <label for="pilihTemplate" class="form-label">Template</label>
-                <select id="pilihTemplate" class="form-select mb-3">
-                    <option>Lari pagi + peregangan</option>
-                    <option>Latihan kekuatan di rumah</option>
-                    <option>Senam akhir pekan</option>
-                </select>
-                <label for="tanggalTemplate" class="form-label">Tanggal</label>
-                <input type="date" id="tanggalTemplate" class="form-control" value="{{ date('Y-m-d') }}">
+                @if ($daftarTemplate->isEmpty())
+                    <p class="mb-0">Belum ada template. <a href="{{ route('template-latihan.create') }}">Buat template</a></p>
+                @else
+                    <label for="pilihTemplate" class="form-label">Template</label>
+                    <select id="pilihTemplate" name="template_id" class="form-select mb-3">
+                        @foreach ($daftarTemplate as $t)
+                            <option value="{{ $t->id }}">{{ $t->nama_template }}</option>
+                        @endforeach
+                    </select>
+                    <label for="tanggalTemplate" class="form-label">Tanggal</label>
+                    <input type="date" id="tanggalTemplate" name="tanggal" class="form-control" value="{{ date('Y-m-d') }}" max="{{ date('Y-m-d') }}" required>
+                @endif
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Catat</button>
+                <button class="btn btn-primary" @disabled($daftarTemplate->isEmpty())>Catat</button>
             </div>
-        </div>
+        </form>
     </div>
 </div>
 @endsection
