@@ -6,6 +6,7 @@ use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\TemaController;
 use App\Http\Controllers\LogLatihanController;
 use App\Http\Controllers\TargetController;
+use App\Http\Controllers\PengukuranTubuhController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -31,9 +32,9 @@ Route::middleware('auth')->group(function () {
     ->parameters(['log-latihan' => 'log'])
     ->except('show');
 
-    Route::view('/pengukuran-tubuh', 'pengukuran.index')->name('pengukuran-tubuh.index');
-    Route::view('/pengukuran-tubuh/create', 'pengukuran.create')->name('pengukuran-tubuh.create');
-    Route::view('/pengukuran-tubuh/{id}/edit', 'pengukuran.edit')->name('pengukuran-tubuh.edit');
+    Route::resource('pengukuran-tubuh', PengukuranTubuhController::class)
+    ->parameters(['pengukuran-tubuh' => 'pengukuran'])
+    ->except('show');
 
     Route::resource('target', TargetController::class)->except('show');
 
