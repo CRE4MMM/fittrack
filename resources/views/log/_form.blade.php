@@ -9,7 +9,7 @@
                 <div class="col-md-6">
                     <label for="latihan" class="form-label">Latihan</label>
                     <select id="latihan" name="latihan_id" class="form-select @error('latihan_id') is-invalid @enderror">
-                        @include('partials.opsi-latihan', ['dipilih' => old('latihan_id', $log?->latihan_id)])
+                        @include('partials.opsi-latihan', ['dipilih' => old('latihan_id', $log?->latihan_id ?? request('latihan_id'))])
                     </select>
                     @error('latihan_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
@@ -36,7 +36,7 @@
                 <div class="col-md-6">
                     <label for="kalori" class="form-label">Kalori terbakar (kkal)</label>
                     <input type="number" id="kalori" class="form-control" value="{{ $log?->kalori_terbakar }}" readonly>
-                    <div class="form-text">Pratinjau dari durasi dikali kalori per menit. Nilai akhir dihitung ulang oleh server.</div>
+                    <div class="form-text">Perkiraan dari intensitas latihan, berat badan, dan durasi. Nilai akhir dihitung ulang oleh server.</div>
                 </div>
                 <div class="col-md-6">
                     <label for="foto" class="form-label">Foto bukti</label>
@@ -72,18 +72,19 @@
 @push('scripts')
 <script>
     (function () {
-        const pilih = document.getElementById('latihan');
-        const durasi = document.getElementById('durasi');
+        const isi = ['latihan', 'durasi', 'jarak', 'tanggal'].map(id => document.getElementById(id));
         const kalori = document.getElementById('kalori');
 
-        function hitung() {
-            const perMenit = parseFloat(pilih.options[pilih.selectedIndex]?.dataset.kalori);
-            const menit = parseInt(durasi.value, 10);
-            kalori.value = perMenit && menit ? Math.round(perMenit * menit) : '';
+        async function hitung() {
+            const [latihan, durasi, jarak, tanggal] = isi.map(el => el.value);
+            if (!latihan || !durasi || !tanggal) { kalori.value = ''; return; }
+
+            const q = new URLSearchParams({ latihan_id: latihan, durasi, jarak, tanggal });
+            const res = await fetch("{{ route('kalori.hitung') }}?" + q, { headers: { Accept: 'application/json' } });
+            kalori.value = res.ok ? (await res.json()).kalori : '';
         }
 
-        pilih.addEventListener('change', hitung);
-        durasi.addEventListener('input', hitung);
+        isi.forEach(el => el.addEventListener('change', hitung));
         hitung();
     })();
 </script>

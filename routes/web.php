@@ -12,6 +12,7 @@ use App\Http\Controllers\RingkasanController;
 use App\Http\Controllers\RekorController;
 use App\Http\Controllers\RiwayatController;
 use App\Http\Controllers\TemplateLatihanController;
+use App\Http\Controllers\LatihanController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -47,10 +48,27 @@ Route::middleware('auth')->group(function () {
     Route::resource('template-latihan', TemplateLatihanController::class)
     ->parameters(['template-latihan' => 'id'])->except('show');
 
-    Route::view('/latihan', 'latihan.index')->name('latihan.index');
+    Route::get('/latihan', LatihanController::class)->name('latihan.index');
     Route::get('/grafik', GrafikController::class)->name('grafik');
     Route::get('/ringkasan', RingkasanController::class)->name('ringkasan');
     Route::get('/rekor', RekorController::class)->name('rekor');
     Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat');
     Route::get('/riwayat/unduh', [RiwayatController::class, 'unduh'])->name('riwayat.unduh');
+
+    Route::get('/hitung-kalori', function (\Illuminate\Http\Request $request) {
+    $v = $request->validate([
+        'latihan_id' => ['required', 'exists:latihan,id'],
+        'durasi' => ['required', 'integer', 'between:1,1440'],
+        'jarak' => ['nullable', 'numeric', 'min:0'],
+        'tanggal' => ['required', 'date'],
+    ]);
+
+    return ['kalori' => \App\Support\Kalori::hitung(
+        $request->user(),
+        \App\Models\Latihan::findOrFail($v['latihan_id']),
+        (int) $v['durasi'],
+        isset($v['jarak']) ? (float) $v['jarak'] : null,
+        $v['tanggal']
+    )];
+    })->name('kalori.hitung');
 });
