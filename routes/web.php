@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\TemaController;
 use App\Http\Controllers\LogLatihanController;
+use App\Http\Controllers\TargetController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -34,9 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::view('/pengukuran-tubuh/create', 'pengukuran.create')->name('pengukuran-tubuh.create');
     Route::view('/pengukuran-tubuh/{id}/edit', 'pengukuran.edit')->name('pengukuran-tubuh.edit');
 
-    Route::view('/target', 'target.index')->name('target.index');
-    Route::view('/target/create', 'target.create')->name('target.create');
-    Route::view('/target/{id}/edit', 'target.edit')->name('target.edit');
+    Route::resource('target', TargetController::class)->except('show');
 
     Route::view('/template-latihan', 'template.index')->name('template-latihan.index');
     Route::view('/template-latihan/create', 'template.create')->name('template-latihan.create');
