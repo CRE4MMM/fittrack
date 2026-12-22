@@ -10,6 +10,7 @@ use App\Http\Controllers\PengukuranTubuhController;
 use App\Http\Controllers\GrafikController;
 use App\Http\Controllers\RingkasanController;
 use App\Http\Controllers\RekorController;
+use App\Http\Controllers\RiwayatController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -49,5 +50,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/grafik', GrafikController::class)->name('grafik');
     Route::get('/ringkasan', RingkasanController::class)->name('ringkasan');
     Route::get('/rekor', RekorController::class)->name('rekor');
-    Route::view('/riwayat', 'riwayat')->name('riwayat');
+    Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat');
+    Route::get('/riwayat/unduh', [RiwayatController::class, 'unduh'])->name('riwayat.unduh');
 });
