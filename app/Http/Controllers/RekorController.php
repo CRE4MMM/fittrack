@@ -20,6 +20,7 @@ class RekorController extends Controller
             'Durasi terpanjang' => ['durasi', 'menit', $terbaik($log, 'durasi')],
             'Jarak terjauh' => ['jarak', 'km', $terbaik($log, 'jarak')],
             'Kalori tertinggi' => ['kalori_terbakar', 'kkal', $terbaik($log, 'kalori_terbakar')],
+            'Repetisi terbanyak' => ['repetisi', 'kali', $terbaik($log, 'repetisi')],
         ];
 
         $perLatihan = $log->groupBy('latihan_id')
@@ -28,6 +29,7 @@ class RekorController extends Controller
                 'durasi' => $terbaik($data, 'durasi'),
                 'jarak' => $terbaik($data, 'jarak'),
                 'kalori' => $terbaik($data, 'kalori_terbakar'),
+                'repetisi' => $terbaik($data, 'repetisi'),
             ])
             ->sortBy('nama')
             ->values();

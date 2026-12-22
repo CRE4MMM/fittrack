@@ -36,6 +36,33 @@
 </div>
 
 <div class="card">
+    @php
+        $tinggi = auth()->user()->tinggi_badan;
+        $bmi = $baru && $tinggi ? round($baru->berat / (($tinggi / 100) ** 2), 1) : null;
+
+        [$kategori, $warna] = match (true) {
+            $bmi === null => [null, null],
+            $bmi < 17 => ['Sangat kurus', 'danger'],
+            $bmi < 18.5 => ['Kurus', 'warning'],
+            $bmi <= 25 => ['Normal', 'success'],
+            $bmi <= 27 => ['Gemuk', 'warning'],
+            default => ['Obesitas', 'danger'],
+        };
+    @endphp
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="text-body-secondary">Indeks massa tubuh (BMI)</div>
+            @if ($bmi)
+                <div class="fs-3 fw-bold">{{ $bmi }} <span class="badge text-bg-{{ $warna }} fs-6">{{ $kategori }}</span></div>
+                <small class="text-body-secondary">Berat {{ $baru->berat }} kg, tinggi {{ $tinggi }} cm. Indikator awal untuk dewasa (bukan ibu hamil), bukan diagnosis.</small>
+            @elseif (! $tinggi)
+                <div>Isi tinggi badan lewat <a href="{{ route('pengukuran-tubuh.create') }}">Tambah pengukuran</a> untuk melihat BMI.</div>
+            @else
+                <div>Tambahkan pengukuran berat badan untuk melihat BMI.</div>
+            @endif
+        </div>
+    </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead>

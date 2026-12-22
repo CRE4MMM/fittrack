@@ -12,7 +12,7 @@
 
 <div class="row g-3 mb-3">
     @foreach ($utama as $label => [$kolom, $satuan, $item])
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-md-6 col-xl-3">
             <div class="card h-100">
                 <div class="card-body">
                     <div class="text-body-secondary"><i class="bi bi-trophy"></i> {{ $label }}</div>
@@ -30,7 +30,7 @@
     <div class="card-body pb-0"><h2 class="h5">Rekor per jenis latihan</h2></div>
     <div class="table-responsive">
         <table class="table align-middle mb-0">
-            <thead><tr><th>Latihan</th><th>Durasi terpanjang</th><th>Jarak terjauh</th><th>Kalori tertinggi</th></tr></thead>
+            <thead><tr><th>Latihan</th><th>Durasi terpanjang</th><th>Jarak terjauh</th><th>Kalori tertinggi</th><th>Repetisi terbanyak</th></tr></thead>
             <tbody>
                 @forelse ($perLatihan as $r)
                     <tr>
@@ -38,9 +38,10 @@
                         <td>{{ $r['durasi'] ? $r['durasi']->durasi . ' menit (' . $r['durasi']->tanggal->format('d/m/Y') . ')' : '-' }}</td>
                         <td>{{ $r['jarak'] ? (float) $r['jarak']->jarak . ' km (' . $r['jarak']->tanggal->format('d/m/Y') . ')' : '-' }}</td>
                         <td>{{ $r['kalori'] ? $r['kalori']->kalori_terbakar . ' kkal (' . $r['kalori']->tanggal->format('d/m/Y') . ')' : '-' }}</td>
+                        <td>{{ $r['repetisi'] ? $r['repetisi']->repetisi . ' kali (' . $r['repetisi']->tanggal->format('d/m/Y') . ')' : '-' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="text-center text-body-secondary">Belum ada latihan.</td></tr>
+                    <tr><td colspan="5" class="text-center text-body-secondary">Belum ada latihan.</td></tr>
                 @endforelse
             </tbody>
         </table>
