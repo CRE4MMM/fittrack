@@ -33,10 +33,17 @@
                     <input type="number" min="0" id="repetisi" name="repetisi" value="{{ old('repetisi', $log?->repetisi) }}" class="form-control @error('repetisi') is-invalid @enderror">
                     @error('repetisi') <div class="invalid-feedback">{{ $message }}</div> @else <div class="form-text">Untuk push up, sit up, dan sejenisnya.</div> @enderror
                 </div>
+                @foreach (['jumlah_set' => ['Jumlah set', '1'], 'beban' => ['Beban (kg)', '0.5']] as $nama => [$label, $step])
+                    <div class="col-md-4">
+                        <label for="{{ $nama }}" class="form-label">{{ $label }}</label>
+                        <input type="number" id="{{ $nama }}" name="{{ $nama }}" min="0" step="{{ $step }}" value="{{ old($nama, $log?->$nama) }}" class="form-control @error($nama) is-invalid @enderror">
+                        @error($nama) <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                @endforeach
                 <div class="col-md-6">
                     <label for="kalori" class="form-label">Kalori terbakar (kkal)</label>
                     <input type="number" id="kalori" class="form-control" value="{{ $log?->kalori_terbakar }}" readonly>
-                    <div class="form-text">Perkiraan dari intensitas latihan, berat badan, dan durasi. Nilai akhir dihitung ulang oleh server.</div>
+                    <div class="form-text">Perkiraan dari jenis latihan, berat badan, durasi, dan jarak jika ada. Set dan beban tidak dihitung.</div>
                 </div>
                 <div class="col-md-6">
                     <label for="foto" class="form-label">Foto bukti</label>
@@ -87,5 +94,20 @@
         isi.forEach(el => el.addEventListener('change', hitung));
         hitung();
     })();
+
+    const pilihan = document.getElementById('latihan');
+    function aturKolom() {
+        const perlu = (pilihan.selectedOptions[0]?.dataset.isian ?? '').split(' ');
+
+        ['jarak', 'repetisi', 'jumlah_set', 'beban'].forEach(nama => {
+            const input = document.getElementById(nama);
+            const tampil = perlu.includes(nama);
+            input.closest('.col-md-4').classList.toggle('d-none', !tampil);
+            if (!tampil) input.value = '';
+        });
+    }
+
+    pilihan.addEventListener('change', aturKolom);
+    aturKolom();
 </script>
 @endpush

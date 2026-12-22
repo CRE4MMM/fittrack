@@ -9,7 +9,7 @@ class LogLatihan extends Model
 {
     use HasFactory;
     protected $table = 'log_latihan';
-    protected $fillable = ['user_id', 'latihan_id', 'tanggal', 'durasi', 'jarak', 'repetisi', 'kalori_terbakar', 'catatan', 'foto_bukti'];
+    protected $fillable = ['user_id', 'latihan_id', 'tanggal', 'durasi', 'jarak', 'repetisi', 'kalori_terbakar', 'catatan', 'foto_bukti', 'jumlah_set', 'beban',];
     protected $casts = ['tanggal' => 'date'];
 
     public function user() { return $this->belongsTo(User::class); }

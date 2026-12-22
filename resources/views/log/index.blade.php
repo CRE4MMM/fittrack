@@ -47,7 +47,7 @@
         <table class="table table-hover align-middle mb-0">
             <thead>
                 <tr>
-                    <th>Tanggal</th><th>Latihan</th><th>Durasi</th><th>Jarak / repetisi</th>
+                    <th>Tanggal</th><th>Latihan</th><th>Durasi</th><th>Detail</th>
                     <th>Kalori</th><th>Bukti</th><th class="text-end">Aksi</th>
                 </tr>
             </thead>
@@ -63,7 +63,9 @@
                         <td>
                             @if ($item->jarak !== null) {{ rtrim(rtrim(number_format($item->jarak, 2, ',', '.'), '0'), ',') }} km @endif
                             @if ($item->repetisi !== null) {{ $item->repetisi }} kali @endif
-                            @if ($item->jarak === null && $item->repetisi === null) - @endif
+                            @if ($item->jumlah_set) <div>{{ $item->jumlah_set }} set</div> @endif
+                            @if ($item->beban !== null) <div>{{ (float) $item->beban }} kg</div> @endif
+                            @if ($item->jarak === null && $item->repetisi === null && ! $item->jumlah_set && $item->beban === null) - @endif
                         </td>
                         <td class="text-nowrap">
                             <i class="bi bi-fire text-accent"></i>
