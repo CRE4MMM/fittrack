@@ -1,0 +1,2 @@
+<a href="{{ route('pengukuran-tubuh.edit', $u) }}" class="btn btn-sm btn-outline-secondary" aria-label="Ubah"><i class="bi bi-pencil"></i></a>
+<button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalHapus" data-action="{{ route('pengukuran-tubuh.destroy', $u) }}" aria-label="Hapus"><i class="bi bi-trash"></i></button>

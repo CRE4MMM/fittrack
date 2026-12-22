@@ -5,6 +5,17 @@
 @php
     $baru = $daftar->first();
     $lama = $daftar->first(fn ($u) => $u->tanggal->lte(now()->subDays(30)));
+    $tinggi = auth()->user()->tinggi_badan;
+    $bmi = $baru && $tinggi ? round($baru->berat / (($tinggi / 100) ** 2), 1) : null;
+
+    [$kategori, $warna] = match (true) {
+        $bmi === null => [null, null],
+        $bmi < 17 => ['Sangat kurus', 'danger'],
+        $bmi < 18.5 => ['Kurus', 'warning'],
+        $bmi <= 25 => ['Normal', 'success'],
+        $bmi <= 27 => ['Gemuk', 'warning'],
+        default => ['Obesitas', 'danger'],
+    };
 @endphp
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -35,56 +46,57 @@
     @endforeach
 </div>
 
-<div class="card">
-    @php
-        $tinggi = auth()->user()->tinggi_badan;
-        $bmi = $baru && $tinggi ? round($baru->berat / (($tinggi / 100) ** 2), 1) : null;
-
-        [$kategori, $warna] = match (true) {
-            $bmi === null => [null, null],
-            $bmi < 17 => ['Sangat kurus', 'danger'],
-            $bmi < 18.5 => ['Kurus', 'warning'],
-            $bmi <= 25 => ['Normal', 'success'],
-            $bmi <= 27 => ['Gemuk', 'warning'],
-            default => ['Obesitas', 'danger'],
-        };
-    @endphp
-
-    <div class="card mb-3">
-        <div class="card-body">
-            <div class="text-body-secondary">Indeks massa tubuh (BMI)</div>
-            @if ($bmi)
-                <div class="fs-3 fw-bold">{{ $bmi }} <span class="badge text-bg-{{ $warna }} fs-6">{{ $kategori }}</span></div>
-                <small class="text-body-secondary">Berat {{ $baru->berat }} kg, tinggi {{ $tinggi }} cm. Indikator awal untuk dewasa (bukan ibu hamil), bukan diagnosis.</small>
-            @elseif (! $tinggi)
-                <div>Isi tinggi badan lewat <a href="{{ route('pengukuran-tubuh.create') }}">Tambah pengukuran</a> untuk melihat BMI.</div>
-            @else
-                <div>Tambahkan pengukuran berat badan untuk melihat BMI.</div>
-            @endif
-        </div>
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="text-body-secondary">Indeks massa tubuh (BMI)</div>
+        @if ($bmi)
+            <div class="fs-3 fw-bold">{{ $bmi }} <span class="badge text-bg-{{ $warna }} fs-6">{{ $kategori }}</span></div>
+            <small class="text-body-secondary">Berat {{ $baru->berat }} kg, tinggi {{ $tinggi }} cm. Indikator awal untuk dewasa (bukan ibu hamil), bukan diagnosis.</small>
+        @elseif (! $tinggi)
+            <div>Isi tinggi badan lewat <a href="{{ route('pengukuran-tubuh.create') }}">Tambah pengukuran</a> untuk melihat BMI.</div>
+        @else
+            <div>Tambahkan pengukuran berat badan untuk melihat BMI.</div>
+        @endif
     </div>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+</div>
+
+<div class="card">
+    <div class="card-body table-responsive">
+        <table id="tabelUkur" class="table table-hover align-middle w-100">
             <thead>
-                <tr><th>Tanggal</th><th>Berat (kg)</th><th>Lingkar pinggang (cm)</th><th>Catatan</th><th class="text-end">Aksi</th></tr>
+                <tr><th>Tanggal</th><th>Berat (kg)</th><th>Lingkar pinggang (cm)</th><th>Catatan</th><th>Aksi</th></tr>
             </thead>
-            <tbody>
-                @forelse ($daftar as $u)
-                    <tr>
-                        <td>{{ $u->tanggal->format('d/m/Y') }}</td>
-                        <td>{{ $u->berat }}</td>
-                        <td>{{ $u->lingkar_pinggang ?? '-' }}</td>
-                        <td>{{ $u->catatan ?? '-' }}</td>
-                        <td class="text-end text-nowrap">
-                            <a href="{{ route('pengukuran-tubuh.edit', $u) }}" class="btn btn-sm btn-outline-secondary" aria-label="Ubah"><i class="bi bi-pencil"></i></a>
-                            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalHapus" data-action="{{ route('pengukuran-tubuh.destroy', $u) }}" aria-label="Hapus"><i class="bi bi-trash"></i></button>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="text-center text-body-secondary">Belum ada data.</td></tr>
-                @endforelse
-            </tbody>
         </table>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        new DataTable('#tabelUkur', {
+            processing: true,
+            serverSide: true,
+            ajax: "{{ route('pengukuran-tubuh.index') }}",
+            order: [[0, 'desc']],
+            columns: [
+                { data: 'tanggal' },
+                { data: 'berat' },
+                { data: 'lingkar_pinggang' },
+                { data: 'catatan' },
+                { data: 'aksi', orderable: false, searchable: false, className: 'text-end text-nowrap' },
+            ],
+            language: {
+                search: 'Cari:',
+                lengthMenu: '_MENU_ data per halaman',
+                info: 'Menampilkan _START_ sampai _END_ dari _TOTAL_ data',
+                infoEmpty: 'Tidak ada data',
+                infoFiltered: '(disaring dari _MAX_ data)',
+                zeroRecords: 'Data tidak ditemukan',
+                emptyTable: 'Belum ada data',
+                processing: 'Memuat...',
+            },
+        });
+    });
+</script>
+@endpush

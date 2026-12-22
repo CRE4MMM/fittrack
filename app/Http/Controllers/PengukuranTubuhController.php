@@ -4,12 +4,23 @@ namespace App\Http\Controllers;
 
 use App\Models\PengukuranTubuh;
 use Illuminate\Http\Request;
+use Yajra\DataTables\Facades\DataTables;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class PengukuranTubuhController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        if ($request->ajax()) {
+            return DataTables::eloquent($request->user()->pengukuranTubuh()->getQuery())
+                ->editColumn('tanggal', fn ($u) => $u->tanggal->format('d/m/Y'))
+                ->editColumn('lingkar_pinggang', fn ($u) => $u->lingkar_pinggang ?? '-')
+                ->editColumn('catatan', fn ($u) => $u->catatan ?? '-')
+                ->addColumn('aksi', fn ($u) => view('pengukuran._aksi', compact('u'))->render())
+                ->rawColumns(['aksi'])
+                ->toJson();
+        }
+
         $daftar = PengukuranTubuh::where('user_id', auth()->id())
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
