@@ -1,19 +1,33 @@
 @php
-    $d = $d ?? [];
-    $daftarItem = $d['item'] ?? [null];
+    $item = $template ?? null;
+
+    if (old('item_latihan')) {
+        $daftarItem = [];
+        foreach (old('item_latihan') as $i => $id) {
+            $daftarItem[] = ['latihan' => $id, 'durasi' => old("item_durasi.$i"), 'jarak' => old("item_jarak.$i"), 'repetisi' => old("item_repetisi.$i")];
+        }
+    } elseif ($item) {
+        $daftarItem = $item->item->map(fn ($x) => ['latihan' => $x->latihan_id, 'durasi' => $x->durasi_default, 'jarak' => $x->jarak_default, 'repetisi' => $x->repetisi_default])->all();
+    } else {
+        $daftarItem = [null];
+    }
 @endphp
 <div class="card">
     <div class="card-body">
-        <form method="POST" action="#" onsubmit="event.preventDefault()">
+        @if ($errors->any())
+            <div class="alert alert-danger">{{ $errors->first() }}</div>
+        @endif
+        <form method="POST" action="{{ $item ? route('template-latihan.update', $item->id) : route('template-latihan.store') }}">
             @csrf
+            @if ($item) @method('PUT') @endif
             <div class="row g-3">
                 <div class="col-md-6">
                     <label for="nama" class="form-label">Nama template</label>
-                    <input type="text" id="nama" name="nama_template" class="form-control" value="{{ $d['nama'] ?? '' }}">
+                    <input type="text" id="nama" name="nama_template" class="form-control" value="{{ old('nama_template', $item?->nama_template) }}">
                 </div>
                 <div class="col-md-6">
                     <label for="deskripsi" class="form-label">Deskripsi</label>
-                    <input type="text" id="deskripsi" name="deskripsi" class="form-control" value="{{ $d['deskripsi'] ?? '' }}">
+                    <input type="text" id="deskripsi" name="deskripsi" class="form-control" value="{{ old('deskripsi', $item?->deskripsi) }}">
                 </div>
             </div>
 
@@ -24,8 +38,8 @@
                         <tr><th>Latihan</th><th>Durasi default</th><th>Jarak default</th><th>Repetisi default</th><th></th></tr>
                     </thead>
                     <tbody id="daftarItem">
-                        @foreach ($daftarItem as $item)
-                            @include('template._baris', ['baris' => $item])
+                        @foreach ($daftarItem as $baris)
+                            @include('template._baris', ['baris' => $baris])
                         @endforeach
                     </tbody>
                 </table>

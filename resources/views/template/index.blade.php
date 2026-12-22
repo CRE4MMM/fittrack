@@ -2,14 +2,6 @@
 @section('title', 'Template latihan')
 
 @section('content')
-@php
-    $daftar = [
-        ['Lari pagi + peregangan', 'Rutinitas pagi hari kerja.', ['Lari 30 menit (4 km)', 'Peregangan 10 menit']],
-        ['Latihan kekuatan di rumah', 'Tanpa alat, tiga kali seminggu.', ['Push up 15 menit (60 kali)', 'Sit up 10 menit (40 kali)', 'Squat 10 menit (50 kali)']],
-        ['Senam akhir pekan', 'Santai bersama keluarga.', ['Senam aerobik 40 menit', 'Yoga 20 menit']],
-    ];
-@endphp
-
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div class="d-flex align-items-center gap-3">
         <span class="stat-icon"><i class="bi bi-collection"></i></span>
@@ -21,48 +13,66 @@
     <a href="{{ route('template-latihan.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Buat template</a>
 </div>
 
-@include('partials.prototipe')
+@if ($errors->any())
+    <div class="alert alert-danger">{{ $errors->first() }}</div>
+@endif
 
 <div class="row g-3">
-    @foreach ($daftar as [$nama, $deskripsi, $item])
+    @forelse ($daftar as $t)
         <div class="col-12 col-md-6 col-xl-4">
             <div class="card h-100">
                 <div class="card-body">
-                    <h2 class="h5">{{ $nama }}</h2>
-                    <p class="text-body-secondary small">{{ $deskripsi }}</p>
+                    <h2 class="h5">{{ $t->nama_template }}</h2>
+                    <p class="text-body-secondary small">{{ $t->deskripsi }}</p>
                     <ul class="mb-0 ps-3">
-                        @foreach ($item as $baris)
-                            <li>{{ $baris }}</li>
+                        @foreach ($t->item as $i)
+                            <li>
+                                {{ $i->latihan->nama_latihan }} {{ $i->durasi_default }} menit
+                                @if ($i->jarak_default) ({{ (float) $i->jarak_default }} km) @endif
+                                @if ($i->repetisi_default) ({{ $i->repetisi_default }} kali) @endif
+                            </li>
                         @endforeach
                     </ul>
                 </div>
                 <div class="card-footer d-flex flex-wrap gap-2">
-                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalCatat"><i class="bi bi-collection"></i> Catat dari template</button>
-                    <a href="{{ route('template-latihan.edit', 1) }}" class="btn btn-sm btn-outline-secondary" aria-label="Ubah"><i class="bi bi-pencil"></i></a>
-                    <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalHapus" aria-label="Hapus"><i class="bi bi-trash"></i></button>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalCatat" data-template="{{ $t->id }}"><i class="bi bi-collection"></i> Catat dari template</button>
+                    <a href="{{ route('template-latihan.edit', $t->id) }}" class="btn btn-sm btn-outline-secondary" aria-label="Ubah"><i class="bi bi-pencil"></i></a>
+                    <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalHapus" data-action="{{ route('template-latihan.destroy', $t->id) }}" aria-label="Hapus"><i class="bi bi-trash"></i></button>
                 </div>
             </div>
         </div>
-    @endforeach
+    @empty
+        <p class="text-body-secondary">Belum ada template.</p>
+    @endforelse
 </div>
 
 <div class="modal fade" id="modalCatat" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
+        <form method="POST" action="{{ route('template-latihan.catat') }}" class="modal-content">
+            @csrf
+            <input type="hidden" name="template_id" id="templateDipilih">
             <div class="modal-header">
                 <h2 class="modal-title h5">Catat dari template</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <div class="modal-body">
                 <label for="tanggalCatat" class="form-label">Tanggal</label>
-                <input type="date" id="tanggalCatat" class="form-control" value="{{ date('Y-m-d') }}">
-                <div class="form-text">Setiap latihan di dalam template akan dicatat sebagai satu baris log.</div>
+                <input type="date" id="tanggalCatat" name="tanggal" class="form-control" value="{{ date('Y-m-d') }}" max="{{ date('Y-m-d') }}" required>
+                <div class="form-text">Setiap latihan di dalam template dicatat sebagai satu baris log.</div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Catat</button>
+                <button class="btn btn-primary">Catat</button>
             </div>
-        </div>
+        </form>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.getElementById('modalCatat').addEventListener('show.bs.modal', function (e) {
+        document.getElementById('templateDipilih').value = e.relatedTarget.dataset.template;
+    });
+</script>
+@endpush

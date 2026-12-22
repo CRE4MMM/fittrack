@@ -11,6 +11,7 @@ use App\Http\Controllers\GrafikController;
 use App\Http\Controllers\RingkasanController;
 use App\Http\Controllers\RekorController;
 use App\Http\Controllers\RiwayatController;
+use App\Http\Controllers\TemplateLatihanController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -42,9 +43,9 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('target', TargetController::class)->except('show');
 
-    Route::view('/template-latihan', 'template.index')->name('template-latihan.index');
-    Route::view('/template-latihan/create', 'template.create')->name('template-latihan.create');
-    Route::view('/template-latihan/{id}/edit', 'template.edit')->name('template-latihan.edit');
+    Route::post('/template-latihan/catat', [TemplateLatihanController::class, 'catat'])->name('template-latihan.catat');
+    Route::resource('template-latihan', TemplateLatihanController::class)
+    ->parameters(['template-latihan' => 'id'])->except('show');
 
     Route::view('/latihan', 'latihan.index')->name('latihan.index');
     Route::get('/grafik', GrafikController::class)->name('grafik');
