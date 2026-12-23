@@ -22,11 +22,16 @@ class DashboardController extends Controller
             ->get()
             ->map(fn ($target) => $target->progres());
 
+        $badge = \App\Support\Badge::untuk($user);
+
         return view('dashboard', [
             'totalLatihan' => (clone $mingguIni)->count(),
             'totalDurasi' => (clone $mingguIni)->sum('durasi'),
             'totalKalori' => (clone $mingguIni)->sum('kalori_terbakar'),
             'daftarTarget' => $daftarTarget,
+            'jumlahBadge' => count(array_filter($badge, fn ($b) => $b['diraih'])),
+            'totalBadge' => count($badge),
+            'badge' => $badge,
         ]);
     }
 }

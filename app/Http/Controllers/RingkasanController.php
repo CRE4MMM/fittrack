@@ -80,6 +80,7 @@ class RingkasanController extends Controller
             'akhirTerpanjang' => $akhirTerpanjang,
             'minggu' => $mingguIni,
             'banding' => $banding,
+            'badge' => \App\Support\Badge::untuk($request->user()),
         ]);
     }
 }

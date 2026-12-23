@@ -53,6 +53,34 @@
     </div>
 </div>
 
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Badge</h2>
+        <div class="row g-3">
+            @foreach ($badge as $b)
+                <div class="col-6 col-md-3">
+                    <div class="border rounded-3 p-3 h-100 text-center {{ $b['diraih'] ? '' : 'opacity-50' }}">
+                        <div class="d-flex justify-content-center mb-2">
+                            <span class="stat-icon {{ $b['diraih'] ? 'accent' : '' }}"><i class="bi {{ $b['ikon'] }}"></i></span>
+                        </div>
+                        <div class="fw-semibold">{{ $b['nama'] }}</div>
+                        <div class="small text-body-secondary">{{ $b['syarat'] }}</div>
+                        @if ($b['diraih'])
+                            <span class="badge text-bg-success mt-2">Diraih</span>
+                        @else
+                            <div class="progress mt-2" role="progressbar" aria-label="Progres {{ $b['nama'] }}"
+                                 aria-valuenow="{{ $b['persen'] }}" aria-valuemin="0" aria-valuemax="100" style="height: .4rem">
+                                <div class="progress-bar" style="width: {{ $b['persen'] }}%"></div>
+                            </div>
+                            <div class="small text-body-secondary mt-1">{{ $b['nilai'] }} / {{ $b['target'] }}</div>
+                        @endif
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</div>
+
 <div class="card">
     <div class="card-body pb-0"><h2 class="h5">Minggu ini dibanding minggu lalu</h2></div>
     <div class="table-responsive">
