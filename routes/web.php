@@ -35,23 +35,23 @@ Route::middleware('auth')->group(function () {
     Route::put('/profil/password', [ProfilController::class, 'password'])->name('profil.password');
     Route::delete('/profil/foto', [ProfilController::class, 'hapusFoto'])->name('profil.foto.hapus');
 
+    Route::delete('/log-latihan/hapus-massal', [LogLatihanController::class, 'hapusMassal'])->name('log-latihan.hapus-massal');
     Route::get('/log-latihan/impor', [ImporLogController::class, 'form'])->name('log-latihan.impor');
     Route::post('/log-latihan/impor', [ImporLogController::class, 'proses'])->name('log-latihan.impor.proses');
     Route::get('/log-latihan/impor/contoh', [ImporLogController::class, 'contoh'])->name('log-latihan.impor.contoh');
-
     Route::resource('log-latihan', LogLatihanController::class)
-    ->parameters(['log-latihan' => 'log'])
-    ->except('show');
+        ->parameters(['log-latihan' => 'log'])->except('show');
 
+    Route::delete('/pengukuran-tubuh/hapus-massal', [PengukuranTubuhController::class, 'hapusMassal'])->name('pengukuran-tubuh.hapus-massal');
     Route::resource('pengukuran-tubuh', PengukuranTubuhController::class)
-    ->parameters(['pengukuran-tubuh' => 'pengukuran'])
-    ->except('show');
+        ->parameters(['pengukuran-tubuh' => 'pengukuran'])->except('show');
 
+    Route::delete('/target/hapus-massal', [TargetController::class, 'hapusMassal'])->name('target.hapus-massal');
     Route::resource('target', TargetController::class)->except('show');
 
     Route::post('/template-latihan/catat', [TemplateLatihanController::class, 'catat'])->name('template-latihan.catat');
     Route::resource('template-latihan', TemplateLatihanController::class)
-    ->parameters(['template-latihan' => 'id'])->except('show');
+        ->parameters(['template-latihan' => 'id'])->except('show');
 
     Route::get('/latihan', LatihanController::class)->name('latihan.index');
     Route::get('/grafik', GrafikController::class)->name('grafik');
@@ -61,19 +61,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/riwayat/unduh', [RiwayatController::class, 'unduh'])->name('riwayat.unduh');
 
     Route::get('/hitung-kalori', function (\Illuminate\Http\Request $request) {
-    $v = $request->validate([
-        'latihan_id' => ['required', 'exists:latihan,id'],
-        'durasi' => ['required', 'integer', 'between:1,1440'],
-        'jarak' => ['nullable', 'numeric', 'min:0'],
-        'tanggal' => ['required', 'date'],
-    ]);
+        $v = $request->validate([
+            'latihan_id' => ['required', 'exists:latihan,id'],
+            'durasi' => ['required', 'integer', 'between:1,1440'],
+            'jarak' => ['nullable', 'numeric', 'min:0'],
+            'tanggal' => ['required', 'date'],
+        ]);
 
-    return ['kalori' => \App\Support\Kalori::hitung(
-        $request->user(),
-        \App\Models\Latihan::findOrFail($v['latihan_id']),
-        (int) $v['durasi'],
-        isset($v['jarak']) ? (float) $v['jarak'] : null,
-        $v['tanggal']
-    )];
+        return ['kalori' => \App\Support\Kalori::hitung(
+            $request->user(),
+            \App\Models\Latihan::findOrFail($v['latihan_id']),
+            (int) $v['durasi'],
+            isset($v['jarak']) ? (float) $v['jarak'] : null,
+            $v['tanggal']
+        )];
     })->name('kalori.hitung');
 });

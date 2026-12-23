@@ -17,6 +17,21 @@
     <a href="{{ route('target.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah target</a>
 </div>
 
+@if ($daftar->isNotEmpty())
+    <div id="barMassal" class="d-none mb-3">
+        <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-0 py-2">
+            <span><strong id="jumlahDipilih">0</strong> dipilih</span>
+            <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#modalHapusMassal" data-action="{{ route('target.hapus-massal') }}">
+                <i class="bi bi-trash"></i> Hapus terpilih
+            </button>
+        </div>
+    </div>
+    <div class="form-check mb-2">
+        <input type="checkbox" id="pilihSemua" class="form-check-input">
+        <label for="pilihSemua" class="form-check-label">Pilih semua</label>
+    </div>
+@endif
+
 <div class="row g-3">
     @forelse ($daftar as $t)
         @php
@@ -27,7 +42,10 @@
             <div class="card h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start gap-2">
-                        <h2 class="h5 mb-0">{{ $p['label'] }}</h2>
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="checkbox" class="form-check-input pilih-baris mt-0" value="{{ $t->id }}" aria-label="Pilih {{ $p['label'] }}">
+                            <h2 class="h5 mb-0">{{ $p['label'] }}</h2>
+                        </div>
                         <span class="badge text-bg-{{ $badge[$status][0] }}">{{ $badge[$status][1] }}</span>
                     </div>
                     <div class="text-body-secondary small mb-2">Tenggat {{ $p['tenggat']->format('d/m/Y') }}</div>

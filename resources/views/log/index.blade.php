@@ -43,11 +43,21 @@
     </div>
 </form>
 
+<div id="barMassal" class="d-none mb-3">
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-0 py-2">
+        <span><strong id="jumlahDipilih">0</strong> dipilih</span>
+        <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#modalHapusMassal" data-action="{{ route('log-latihan.hapus-massal') }}">
+            <i class="bi bi-trash"></i> Hapus terpilih
+        </button>
+    </div>
+</div>
+
 <div class="card">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead>
                 <tr>
+                    <th style="width: 2.5rem"><input type="checkbox" id="pilihSemua" class="form-check-input" aria-label="Pilih semua"></th>
                     <th>Tanggal</th><th>Latihan</th><th>Durasi</th><th>Detail</th>
                     <th>Kalori</th><th>Bukti</th><th class="text-end">Aksi</th>
                 </tr>
@@ -55,6 +65,7 @@
             <tbody>
                 @forelse ($log as $item)
                     <tr>
+                        <td><input type="checkbox" class="form-check-input pilih-baris" value="{{ $item->id }}" aria-label="Pilih baris"></td>
                         <td>{{ $item->tanggal->format('d/m/Y') }}</td>
                         <td>
                             {{ $item->latihan->nama_latihan }}
@@ -87,7 +98,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7">
+                        <td colspan="8">
                             <div class="fit-empty">
                                 <i class="bi bi-emoji-smile"></i>
                                 <p class="mb-2">Belum ada latihan yang cocok.</p>

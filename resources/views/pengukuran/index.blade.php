@@ -60,11 +60,20 @@
     </div>
 </div>
 
+<div id="barMassal" class="d-none mb-3">
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-0 py-2">
+        <span><strong id="jumlahDipilih">0</strong> dipilih</span>
+        <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#modalHapusMassal" data-action="{{ route('pengukuran-tubuh.hapus-massal') }}">
+            <i class="bi bi-trash"></i> Hapus terpilih
+        </button>
+    </div>
+</div>
+
 <div class="card">
     <div class="card-body table-responsive">
         <table id="tabelUkur" class="table table-hover align-middle w-100">
             <thead>
-                <tr><th>Tanggal</th><th>Berat (kg)</th><th>Lingkar pinggang (cm)</th><th>Catatan</th><th>Aksi</th></tr>
+                <tr><th><input type="checkbox" id="pilihSemua"></th><th>Tanggal</th><th>Berat (kg)</th><th>Lingkar pinggang (cm)</th><th>Catatan</th><th>Aksi</th></tr>
             </thead>
         </table>
     </div>
@@ -78,8 +87,10 @@
             processing: true,
             serverSide: true,
             ajax: "{{ route('pengukuran-tubuh.index') }}",
-            order: [[0, 'desc']],
+            order: [[1, 'desc']],
+            drawCallback: function () { window.segarkanPilihan(); },
             columns: [
+                { data: 'pilih', orderable: false, searchable: false, width: '1px' },
                 { data: 'tanggal' },
                 { data: 'berat' },
                 { data: 'lingkar_pinggang' },

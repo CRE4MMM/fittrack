@@ -57,6 +57,20 @@ class TargetController extends Controller
         return redirect()->route('target.index');
     }
 
+    public function hapusMassal(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['integer'],
+        ]);
+
+        // Hanya target milik pengguna ini yang ikut terhapus
+        $jumlah = $request->user()->target()->whereIn('id', $data['ids'])->delete();
+        Alert::success('Berhasil', $jumlah . ' target dihapus.');
+
+        return redirect()->route('target.index');
+    }
+
     private function milikSendiri(Target $target): void
     {
         abort_unless((int) $target->user_id === (int) auth()->id(), 404);
