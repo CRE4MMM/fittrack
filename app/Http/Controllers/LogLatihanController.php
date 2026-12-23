@@ -93,6 +93,29 @@ class LogLatihanController extends Controller
         return redirect()->route('log-latihan.index');
     }
 
+    public function hapusMassal(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['integer'],
+        ]);
+
+        // Hanya log milik pengguna ini yang ikut terhapus
+        $daftar = $request->user()->logLatihan()->whereIn('id', $data['ids'])->get();
+
+        foreach ($daftar as $entri) {
+            if ($entri->foto_bukti) {
+                Storage::disk('public')->delete($entri->foto_bukti);
+            }
+
+            $entri->delete();
+        }
+
+        Alert::success('Berhasil', $daftar->count() . ' log latihan dihapus.');
+
+        return redirect()->route('log-latihan.index');
+    }
+
     private function data(Request $request): array
     {
         $data = $request->validate([

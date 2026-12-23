@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'FitTrack') - FitTrack</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        th:has(#pilihSemua), td:has(.pilih-baris) { width: 1px !important; padding: 0 !important; }
+        #pilihSemua, .pilih-baris, .form-check:has(#pilihSemua) { display: none !important; }
+        body.mode-hapus { padding-bottom: 7rem; }
+        body.mode-hapus #barMassal { display: block !important; position: fixed; left: 50%; transform: translateX(-50%); bottom: 1rem; width: min(92%, 36rem); z-index: 1030; }
+        body.mode-hapus tbody tr, body.mode-hapus .card:has(.pilih-baris) { cursor: pointer; }
+        .baris-dipilih, .baris-dipilih > td { background-color: var(--bs-warning-bg-subtle) !important; }
+    </style>
 </head>
 <body>
 @php
@@ -110,6 +118,27 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalHapusMassal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h2 class="modal-title h5">Hapus data terpilih?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body"><strong id="jumlahMassal">0</strong> data akan dihapus dan tidak bisa dikembalikan.</div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <form method="POST" id="formHapusMassal" action="">
+                    @csrf
+                    @method('DELETE')
+                    <div id="isiIdMassal"></div>
+                    <button class="btn btn-danger">Hapus</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const modal = document.getElementById('modalHapus');
@@ -124,6 +153,96 @@
                 e.preventDefault();
                 bootstrap.Modal.getInstance(modal).hide();
             }
+        });
+    });
+
+    // Hapus massal
+    document.addEventListener('DOMContentLoaded', function () {
+        const bar = document.getElementById('barMassal');
+        const modal = document.getElementById('modalHapusMassal');
+        const form = document.getElementById('formHapusMassal');
+        const isi = document.getElementById('isiIdMassal');
+
+        const kotak = () => Array.from(document.querySelectorAll('input.pilih-baris'));
+        const terpilih = () => kotak().filter(c => c.checked);
+        const wadah = el => el.closest('tbody tr, .row .card');
+
+        function segarkan() {
+            if (!bar) return;
+            kotak().forEach(c => wadah(c)?.classList.toggle('baris-dipilih', c.checked));
+            document.getElementById('jumlahDipilih').textContent = terpilih().length;
+            bar.querySelector('[data-bs-target="#modalHapusMassal"]').disabled = terpilih().length === 0;
+        }
+
+        window.segarkanPilihan = segarkan;
+        if (!bar) return;
+
+        function pilih(nilai) {
+            kotak().forEach(c => c.checked = nilai);
+            segarkan();
+        }
+
+        function buatTombol(teks, kelas, aksi) {
+            const t = document.createElement('button');
+            t.type = 'button';
+            t.className = 'btn ' + kelas;
+            t.textContent = teks;
+            t.addEventListener('click', aksi);
+            return t;
+        }
+
+        // Tombol "Hapus massal" di sebelah tombol utama halaman
+        const buka = buatTombol('Hapus massal', 'btn-outline-danger', function () {
+            document.body.classList.add('mode-hapus');
+            buka.hidden = true;
+            segarkan();
+        });
+
+        const utama = document.querySelector('main a.btn-primary');
+        let grup = utama.parentElement;
+
+        if (grup.classList.contains('justify-content-between')) {
+            grup = document.createElement('div');
+            grup.className = 'd-flex flex-wrap gap-2';
+            utama.before(grup);
+            grup.append(utama);
+        }
+
+        grup.prepend(buka);
+
+        // Tombol di bilah bawah
+        const tombolHapus = bar.querySelector('[data-bs-target="#modalHapusMassal"]');
+        tombolHapus.before(
+            buatTombol('Pilih semua', 'btn-sm btn-outline-secondary ms-auto', () => pilih(true)),
+            buatTombol('Batal', 'btn-sm btn-outline-secondary', function () {
+                pilih(false);
+                document.body.classList.remove('mode-hapus');
+                buka.hidden = false;
+            })
+        );
+
+        document.addEventListener('click', function (e) {
+            if (!document.body.classList.contains('mode-hapus')) return;
+            if (e.target.closest('a, button, input, label, img, #barMassal')) return;
+            const c = wadah(e.target)?.querySelector('input.pilih-baris');
+            if (c) {
+                c.checked = !c.checked;
+                segarkan();
+            }
+        });
+
+        modal.addEventListener('show.bs.modal', function () {
+            form.setAttribute('action', tombolHapus.dataset.action);
+            document.getElementById('jumlahMassal').textContent = terpilih().length;
+            isi.innerHTML = '';
+
+            terpilih().forEach(function (c) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'ids[]';
+                input.value = c.value;
+                isi.appendChild(input);
+            });
         });
     });
 </script>

@@ -16,8 +16,9 @@ class PengukuranTubuhController extends Controller
                 ->editColumn('tanggal', fn ($u) => $u->tanggal->format('d/m/Y'))
                 ->editColumn('lingkar_pinggang', fn ($u) => $u->lingkar_pinggang ?? '-')
                 ->editColumn('catatan', fn ($u) => $u->catatan ?? '-')
+                ->addColumn('pilih', fn ($u) => '<input type="checkbox" class="pilih-baris" value="' . $u->id . '">')
                 ->addColumn('aksi', fn ($u) => view('pengukuran._aksi', compact('u'))->render())
-                ->rawColumns(['aksi'])
+                ->rawColumns(['pilih', 'aksi'])
                 ->toJson();
         }
 
@@ -34,7 +35,7 @@ class PengukuranTubuhController extends Controller
         return view('pengukuran.create');
     }
 
-     public function store(Request $request)
+    public function store(Request $request)
     {
         $data = $request->validate($this->aturan());
         $this->simpanTinggi($request);
@@ -62,15 +63,6 @@ class PengukuranTubuhController extends Controller
         return redirect()->route('pengukuran-tubuh.index');
     }
 
-    private function simpanTinggi(Request $request): void
-    {
-        $v = $request->validate(['tinggi_badan' => ['nullable', 'integer', 'between:50,250']]);
-
-        if (! empty($v['tinggi_badan'])) {
-            $request->user()->forceFill(['tinggi_badan' => $v['tinggi_badan']])->save();
-        }
-    }
-
     public function destroy(PengukuranTubuh $pengukuran)
     {
         $this->milikSendiri($pengukuran);
@@ -78,6 +70,29 @@ class PengukuranTubuhController extends Controller
         Alert::success('Berhasil', 'Pengukuran dihapus.');
 
         return redirect()->route('pengukuran-tubuh.index');
+    }
+
+    public function hapusMassal(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['integer'],
+        ]);
+
+        // Hanya pengukuran milik pengguna ini yang ikut terhapus
+        $jumlah = $request->user()->pengukuranTubuh()->whereIn('id', $data['ids'])->delete();
+        Alert::success('Berhasil', $jumlah . ' pengukuran dihapus.');
+
+        return redirect()->route('pengukuran-tubuh.index');
+    }
+
+    private function simpanTinggi(Request $request): void
+    {
+        $v = $request->validate(['tinggi_badan' => ['nullable', 'integer', 'between:50,250']]);
+
+        if (! empty($v['tinggi_badan'])) {
+            $request->user()->forceFill(['tinggi_badan' => $v['tinggi_badan']])->save();
+        }
     }
 
     private function milikSendiri(PengukuranTubuh $pengukuran): void
