@@ -11,6 +11,7 @@
         </div>
     </div>
     <div class="d-flex gap-2">
+        <a href="{{ route('log-latihan.impor') }}" class="btn btn-outline-secondary"><i class="bi bi-upload"></i> Impor CSV</a>
         <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalTemplate">
             <i class="bi bi-collection"></i> Catat dari template
         </button>
