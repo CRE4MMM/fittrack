@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="id" data-bs-theme="{{ auth()->user()->tema ?? 'light' }}">
+<html lang="id" data-bs-theme="{{ auth()->user()->tema ?? 'dark' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'FitTrack') - FitTrack</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.tema')
     <style>
         th:has(#pilihSemua), td:has(.pilih-baris) { width: 1px !important; padding: 0 !important; }
         #pilihSemua, .pilih-baris, .form-check:has(#pilihSemua) { display: none !important; }
@@ -32,6 +33,9 @@
     ];
 @endphp
 
+@if (view()->exists('partials.sidebar'))
+    @include('partials.sidebar')
+@else
 <nav class="navbar navbar-expand-xl fit-navbar sticky-top mb-4">
     <div class="container">
         <a class="navbar-brand fit-brand d-flex align-items-center gap-2" href="{{ url('/') }}">
@@ -89,6 +93,7 @@
         @endauth
     </div>
 </nav>
+@endif
 
 <main class="container pb-5">
     @yield('content')

@@ -16,7 +16,7 @@ use App\Http\Controllers\LatihanController;
 use App\Http\Controllers\ImporLogController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/dashboard');
+Route::view('/', 'landing')->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::view('/register', 'auth.register')->name('register');

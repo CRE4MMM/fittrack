@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
         $this->call(LatihanSeeder::class);
 
         $user = \App\Models\User::factory()->create(['nama' => 'Pengguna Demo', 'email' => 'demo@fittrack.test']);
-        \App\Models\LogLatihan::factory(20)->for($user)->create();
-        \App\Models\PengukuranTubuh::factory(8)->for($user)->create();
+        // \App\Models\LogLatihan::factory(20)->for($user)->create();
+        // \App\Models\PengukuranTubuh::factory(8)->for($user)->create();
     }
 }
