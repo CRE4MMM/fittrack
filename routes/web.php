@@ -13,6 +13,7 @@ use App\Http\Controllers\RekorController;
 use App\Http\Controllers\RiwayatController;
 use App\Http\Controllers\TemplateLatihanController;
 use App\Http\Controllers\LatihanController;
+use App\Http\Controllers\ImporLogController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -33,6 +34,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::put('/profil/password', [ProfilController::class, 'password'])->name('profil.password');
     Route::delete('/profil/foto', [ProfilController::class, 'hapusFoto'])->name('profil.foto.hapus');
+
+    Route::get('/log-latihan/impor', [ImporLogController::class, 'form'])->name('log-latihan.impor');
+    Route::post('/log-latihan/impor', [ImporLogController::class, 'proses'])->name('log-latihan.impor.proses');
+    Route::get('/log-latihan/impor/contoh', [ImporLogController::class, 'contoh'])->name('log-latihan.impor.contoh');
 
     Route::resource('log-latihan', LogLatihanController::class)
     ->parameters(['log-latihan' => 'log'])
