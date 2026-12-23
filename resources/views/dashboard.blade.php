@@ -3,12 +3,32 @@
 
 @section('content')
 <section class="fit-hero mb-4">
-    <p class="mb-1 small text-uppercase fw-semibold">{{ now()->translatedFormat('l, d F Y') }}</p>
-    <h1 class="fit-title h2 mb-2">Halo, {{ \Illuminate\Support\Str::of(auth()->user()->nama)->before(' ') }}!</h1>
-    <p class="mb-3">Catat latihanmu hari ini dan kejar target minggu ini.</p>
-    <a href="{{ route('log-latihan.create') }}" class="btn btn-light fw-semibold">
-        <i class="bi bi-plus-lg"></i> Catat latihan
-    </a>
+    <div class="row align-items-center g-4">
+        <div class="col-12 col-lg-7">
+            <p class="mb-1 small text-uppercase fw-semibold">{{ now()->translatedFormat('l, d F Y') }}</p>
+            <h1 class="fit-title h2 mb-2">Halo, {{ \Illuminate\Support\Str::of(auth()->user()->nama)->before(' ') }}!</h1>
+            <p class="mb-3">Catat latihanmu hari ini dan kejar target minggu ini.</p>
+            <a href="{{ route('log-latihan.create') }}" class="btn btn-light fw-semibold">
+                <i class="bi bi-plus-lg"></i> Catat latihan
+            </a>
+        </div>
+        <div class="col-12 col-lg-5">
+            <a href="{{ route('ringkasan') }}" class="hero-badge d-block text-decoration-none">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold"><i class="bi bi-award"></i> Badge kamu</span>
+                    <span class="small">{{ $jumlahBadge }} dari {{ $totalBadge }} diraih</span>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach ($badge as $b)
+                        <span class="hero-badge-ikon {{ $b['diraih'] ? 'aktif' : '' }}" title="{{ $b['nama'] }}: {{ $b['syarat'] }}">
+                            <i class="bi {{ $b['ikon'] }}"></i>
+                        </span>
+                    @endforeach
+                </div>
+                <div class="small mt-2">Lihat semua badge <i class="bi bi-arrow-right"></i></div>
+            </a>
+        </div>
+    </div>
 </section>
 
 <h2 class="h5 fw-bold mb-3">Minggu ini</h2>
