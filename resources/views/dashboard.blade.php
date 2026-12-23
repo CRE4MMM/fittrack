@@ -31,20 +31,34 @@
     </div>
 </section>
 
-<h2 class="h5 fw-bold mb-3">Minggu ini</h2>
+<h2 class="h5 fw-bold mb-1">Minggu ini</h2>
+<p class="small text-body-secondary mb-3">Selisih dibanding {{ $periodeLalu }}.</p>
 <div class="row g-3">
     @foreach ([
         ['Total latihan', $totalLatihan, 'bi-activity', ''],
         ['Durasi (menit)', $totalDurasi, 'bi-stopwatch', ''],
         ['Kalori terbakar', $totalKalori, 'bi-fire', 'accent'],
-    ] as [$label, $nilai, $ikon, $warna])
+    ] as $i => [$label, $nilai, $ikon, $warna])
+        @php $d = $delta[$i]; @endphp
         <div class="col-12 col-md-4">
             <div class="card h-100 card-hover">
                 <div class="card-body d-flex align-items-center gap-3">
                     <span class="stat-icon {{ $warna }}"><i class="bi {{ $ikon }}"></i></span>
                     <div>
                         <div class="text-body-secondary small">{{ $label }}</div>
-                        <div class="fs-2 fw-bold lh-1">{{ $nilai }}</div>
+                        <div class="fs-2 fw-bold lh-1">{{ number_format($nilai, 0, ',', '.') }}</div>
+                        <div class="small mt-1 {{ $d['selisih'] > 0 ? 'text-success' : ($d['selisih'] < 0 ? 'text-danger' : 'text-body-secondary') }}">
+                            @if ($d['selisih'] > 0)
+                                <i class="bi bi-arrow-up-right"></i> +{{ number_format($d['selisih'], 0, ',', '.') }}
+                            @elseif ($d['selisih'] < 0)
+                                <i class="bi bi-arrow-down-right"></i> {{ number_format($d['selisih'], 0, ',', '.') }}
+                            @else
+                                <i class="bi bi-dash"></i> Sama
+                            @endif
+                            @if ($d['persen'] !== null && $d['selisih'] !== 0)
+                                ({{ $d['persen'] > 0 ? '+' : '' }}{{ $d['persen'] }}%)
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>
