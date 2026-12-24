@@ -63,6 +63,8 @@
                         <button class="btn btn-primary btn-lg w-100">Masuk</button>
                     </form>
 
+                    @include('auth.tombol-sosial')
+
                     <p class="text-center text-body-secondary mt-4 mb-0">
                         Belum punya akun? <a href="{{ route('register') }}" class="fw-semibold">Daftar sekarang</a>
                     </p>

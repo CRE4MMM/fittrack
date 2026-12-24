@@ -52,12 +52,13 @@ class ProfilController extends Controller
 
     public function password(Request $request)
     {
+        // Akun Google belum punya password sendiri, jadi tidak ditanya password lama
         $request->validateWithBag('password', [
-            'password_lama' => ['required', 'current_password'],
+            'password_lama' => $request->user()->punya_password ? ['required', 'current_password'] : ['nullable'],
             'password' => ['required', 'confirmed', 'min:8'],
         ]);
 
-        $request->user()->update(['password' => $request->password]);
+        $request->user()->forceFill(['password' => $request->password, 'punya_password' => true])->save();
         rescue(fn () => $request->user()->notify(new \App\Notifications\EmailFitTrack('Password FitTrack diganti', [
             'Password akunmu baru saja diganti dari halaman Profil.',
             'Kalau bukan kamu, segera hubungi pengelola FitTrack.',

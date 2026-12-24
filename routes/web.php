@@ -15,6 +15,7 @@ use App\Http\Controllers\TemplateLatihanController;
 use App\Http\Controllers\LatihanController;
 use App\Http\Controllers\ImporLogController;
 use App\Http\Controllers\OtpController;
+use App\Http\Controllers\SosialController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing')->name('home');
@@ -24,6 +25,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::view('/login', 'auth.login')->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::get('/auth/{penyedia}', [SosialController::class, 'arahkan'])->whereIn('penyedia', array_keys(SosialController::PENYEDIA))->name('sosial.arahkan');
+    Route::get('/auth/{penyedia}/callback', [SosialController::class, 'kembali'])->whereIn('penyedia', array_keys(SosialController::PENYEDIA))->name('sosial.kembali');
     Route::get('/otp', [OtpController::class, 'form'])->name('otp.form');
     Route::post('/otp', [OtpController::class, 'cek'])->middleware('throttle:5,1')->name('otp.cek');
 });
