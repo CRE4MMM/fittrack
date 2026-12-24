@@ -33,7 +33,18 @@ class ProfilController extends Controller
         }
         unset($data['foto']);
 
-        $user->update($data);
+        $user->fill($data);
+        $emailBaru = $user->isDirty('email');
+
+        if ($emailBaru) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
+
+        if ($emailBaru) {
+            rescue(fn () => $user->sendEmailVerificationNotification());
+        }
         Alert::success('Berhasil', 'Profil diperbarui.');
 
         return redirect()->route('profil.edit');
@@ -47,6 +58,10 @@ class ProfilController extends Controller
         ]);
 
         $request->user()->update(['password' => $request->password]);
+        rescue(fn () => $request->user()->notify(new \App\Notifications\EmailFitTrack('Password FitTrack diganti', [
+            'Password akunmu baru saja diganti dari halaman Profil.',
+            'Kalau bukan kamu, segera hubungi pengelola FitTrack.',
+        ])));
         Alert::success('Berhasil', 'Password diganti.');
 
         return redirect()->route('profil.edit');

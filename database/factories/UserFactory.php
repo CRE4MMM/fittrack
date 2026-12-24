@@ -28,6 +28,7 @@ class UserFactory extends Factory
             'nama' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'password' => 'password',
+            'email_verified_at' => now(),
         ];
     }
 

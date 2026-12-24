@@ -21,6 +21,16 @@ class Target extends Model
         'berat_badan' => ['label' => 'Berat badan', 'satuan' => 'kg'],
     ];
 
+    protected static function booted(): void
+    {
+        // Target yang diubah boleh dikabarkan lagi
+        static::updating(function (Target $target) {
+            if ($target->isDirty(['jenis_target', 'nilai_target', 'tenggat'])) {
+                $target->dikabari_at = null;
+            }
+        });
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

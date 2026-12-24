@@ -24,7 +24,8 @@
 @else
 <header class="container d-flex align-items-center py-3">
     <a class="fit-brand text-decoration-none text-body fs-5 me-auto" href="{{ url('/') }}"><i class="bi bi-lightning-charge-fill text-primary"></i> FitTrack</a>
-    <a href="{{ route('login') }}" class="btn btn-sm btn-outline-secondary me-2">Masuk</a>
-    <a href="{{ route('register') }}" class="btn btn-sm btn-primary">Daftar</a>
+    {{-- Tombol halaman yang sedang dibuka diberi warna --}}
+    <a href="{{ route('login') }}" @class(['btn btn-sm me-2', 'btn-primary' => request()->routeIs('login'), 'btn-outline-secondary' => ! request()->routeIs('login')]) @if (request()->routeIs('login')) aria-current="page" @endif>Masuk</a>
+    <a href="{{ route('register') }}" @class(['btn btn-sm', 'btn-primary' => ! request()->routeIs('login'), 'btn-outline-secondary' => request()->routeIs('login')]) @if (request()->routeIs('register')) aria-current="page" @endif>Daftar</a>
 </header>
 @endauth
