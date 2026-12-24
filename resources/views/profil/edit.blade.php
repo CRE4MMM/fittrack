@@ -59,7 +59,7 @@
                     @csrf
                     @method('PUT')
 
-                    @foreach (['password_lama' => 'Password lama', 'password' => 'Password baru (min. 8 karakter)', 'password_confirmation' => 'Ulangi password baru'] as $field => $label)
+                    @foreach (array_merge($user->punya_password ? ['password_lama' => 'Password lama'] : [], ['password' => 'Password baru (min. 8 karakter)', 'password_confirmation' => 'Ulangi password baru']) as $field => $label)
                         <div class="mb-3">
                             <label for="{{ $field }}" class="form-label">{{ $label }}</label>
                             <input type="password" id="{{ $field }}" name="{{ $field }}" class="form-control @error($field, 'password') is-invalid @enderror">
