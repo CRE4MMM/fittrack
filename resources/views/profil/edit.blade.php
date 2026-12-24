@@ -71,6 +71,20 @@
                 </form>
             </div>
         </div>
+
+        @if ($user->hasVerifiedEmail())
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h2 class="h5 mb-2">Kode OTP saat masuk</h2>
+                    <p class="text-body-secondary">Status: {{ $user->otp_aktif ? 'aktif' : 'mati' }}. Jika aktif, setiap masuk perlu kode dari email.</p>
+                    <form method="POST" action="{{ route('profil.otp') }}">
+                        @csrf
+                        @method('PUT')
+                        <button class="btn btn-outline-primary">{{ $user->otp_aktif ? 'Matikan OTP' : 'Aktifkan OTP' }}</button>
+                    </form>
+                </div>
+            </div>
+        @endif
     </div>
 </div>
 @endsection

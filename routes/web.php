@@ -14,6 +14,7 @@ use App\Http\Controllers\RiwayatController;
 use App\Http\Controllers\TemplateLatihanController;
 use App\Http\Controllers\LatihanController;
 use App\Http\Controllers\ImporLogController;
+use App\Http\Controllers\OtpController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing')->name('home');
@@ -23,17 +24,82 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::view('/login', 'auth.login')->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::get('/otp', [OtpController::class, 'form'])->name('otp.form');
+    Route::post('/otp', [OtpController::class, 'cek'])->middleware('throttle:5,1')->name('otp.cek');
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/email/verifikasi', function (\Illuminate\Http\Request $request) {
+        $user = $request->user();
+
+        if ($user->hasVerifiedEmail()) {
+            return redirect()->route('dashboard');
+        }
+
+        // Kode lama sudah habis (misalnya login lagi besoknya): kirim yang baru
+        if (! \Illuminate\Support\Facades\Cache::has($user->kunciKodeVerifikasi())) {
+            rescue(fn () => $user->sendEmailVerificationNotification());
+        }
+
+        return view('auth.verifikasi');
+    })->name('verification.notice');
+    Route::post('/email/verifikasi/kode', function (\Illuminate\Http\Request $request) {
+        $request->validate(['kode' => ['required', 'digits:6']]);
+        $user = $request->user();
+        $kunci = $user->kunciKodeVerifikasi();
+        $data = \Illuminate\Support\Facades\Cache::get($kunci);
+
+        if (! $data || $data['salah'] >= 5) {
+            return back()->withErrors(['kode' => 'Kode sudah tidak berlaku. Klik Kirim ulang kode.']);
+        }
+
+        if (! \Illuminate\Support\Facades\Hash::check($request->kode, $data['hash'])) {
+            $data['salah']++;
+            \Illuminate\Support\Facades\Cache::put($kunci, $data, max(1, $data['habis'] - now()->timestamp));
+
+            return back()->withErrors(['kode' => 'Kode salah.']);
+        }
+
+        \Illuminate\Support\Facades\Cache::forget($kunci);
+
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+            event(new \Illuminate\Auth\Events\Verified($user));
+        }
+
+        return redirect()->route('dashboard');
+    })->middleware('throttle:6,1,kode')->name('verification.kode');
+    Route::post('/email/verifikasi', function (\Illuminate\Http\Request $request) {
+        $request->user()->sendEmailVerificationNotification();
+
+        return back()->with('status', 'Kode baru sudah dikirim.');
+    })->middleware('throttle:3,1,kirim')->name('verification.send');
+
+    Route::post('/email/verifikasi/ganti', function (\Illuminate\Http\Request $request) {
+        $user = $request->user();
+        abort_if($user->hasVerifiedEmail(), 403);
+        $data = $request->validate(
+            ['email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id]],
+            ['email.unique' => 'Email sudah dipakai akun lain.']
+        );
+        $user->update($data);
+        rescue(fn () => $user->sendEmailVerificationNotification());
+
+        return back()->with('status', 'Email diganti. Kode baru sudah dikirim.');
+    })->middleware('throttle:3,1,ganti')->name('verification.ganti');
+
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::post('/tema', TemaController::class)->name('tema');
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::put('/profil/password', [ProfilController::class, 'password'])->name('profil.password');
     Route::delete('/profil/foto', [ProfilController::class, 'hapusFoto'])->name('profil.foto.hapus');
+    Route::put('/profil/otp', [OtpController::class, 'atur'])->name('profil.otp');
 
     Route::delete('/log-latihan/hapus-massal', [LogLatihanController::class, 'hapusMassal'])->name('log-latihan.hapus-massal');
     Route::get('/log-latihan/impor', [ImporLogController::class, 'form'])->name('log-latihan.impor');

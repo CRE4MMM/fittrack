@@ -16,11 +16,13 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', 'min:8'],
         ]);
 
-        Auth::login(User::create($data));
+        $user = User::create($data);
+        Auth::login($user);
         $request->session()->regenerate();
-        Alert::success('Berhasil', 'Akun sudah dibuat.');
+        rescue(fn () => $user->sendEmailVerificationNotification());
+        Alert::success('Berhasil', 'Akun sudah dibuat. Masukkan kode dari email.');
 
-        return redirect()->route('dashboard');
+        return redirect()->route('verification.notice');
     }
 
     public function login(Request $request)
@@ -30,9 +32,25 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (! Auth::attempt($data, $request->boolean('ingat'))) {
+        if (! Auth::validate($data)) {
             return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');
         }
+
+        $user = User::where('email', $data['email'])->firstOrFail();
+
+        if ($user->otp_aktif) {
+            try {
+                OtpController::kirim($request, $user, $request->boolean('ingat'));
+            } catch (\Throwable $e) {
+                report($e);
+
+                return back()->withErrors(['email' => 'Kode OTP gagal dikirim. Coba lagi.'])->onlyInput('email');
+            }
+
+            return redirect()->route('otp.form');
+        }
+
+        Auth::login($user, $request->boolean('ingat'));
 
         $request->session()->regenerate();
 
