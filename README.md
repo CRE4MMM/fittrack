@@ -50,70 +50,19 @@ FitTrack ditujukan untuk mahasiswa dan profesional muda yang ingin mengelola akt
 | SweetAlert | Notifikasi |
 | Laravel Excel dan DomPDF | Ekspor Excel dan PDF |
 
-## 🚀 Instalasi
+## 🖼️ Preview Website
 
-**Kebutuhan:** PHP 8.3+, Composer, Node.js, npm, serta MySQL atau MariaDB.
+🔗 Coba langsung di **[fittrack.my.id](https://fittrack.my.id/)**
 
-1. Clone repositori:
+<p align="center">
+  <img src="docs/screenshots/landing.png" width="100%" alt="Halaman utama FitTrack" />
+</p>
 
-   ```bash
-   git clone https://github.com/CRE4MMM/fittrack.git
-   cd fittrack
-   ```
-
-2. Pasang dependensi:
-
-   ```bash
-   composer install
-   npm install
-   ```
-
-3. Buat berkas `.env` (di Windows CMD gunakan `copy` sebagai pengganti `cp`):
-
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-
-4. Buat basis data bernama `fittrack`, lalu sesuaikan `.env`:
-
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=fittrack
-   DB_USERNAME=root
-   DB_PASSWORD=
-   ```
-
-5. Jalankan migrasi, seeder, dan siapkan aset:
-
-   ```bash
-   php artisan migrate --seed
-   php artisan storage:link
-   npm run build
-   ```
-
-6. Jalankan aplikasi, lalu buka `http://127.0.0.1:8000`:
-
-   ```bash
-   php artisan serve
-   ```
-
-### Konfigurasi Opsional
-
-Isi variabel berikut di `.env` agar pengiriman email dan login sosial berfungsi:
-
-```env
-MAIL_USERNAME=
-MAIL_PASSWORD=
-
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-
-GITHUB_CLIENT_ID=
-GITHUB_CLIENT_SECRET=
-```
+| Dashboard | Catatan Latihan |
+|:---:|:---:|
+| <img src="docs/screenshots/dashboard.png" width="100%" alt="Dashboard FitTrack" /> | <img src="docs/screenshots/log-latihan.png" width="100%" alt="Catatan latihan" /> |
+| **Grafik Progres** | **Target Kebugaran** |
+| <img src="docs/screenshots/grafik.png" width="100%" alt="Grafik progres" /> | <img src="docs/screenshots/target.png" width="100%" alt="Target kebugaran" /> |
 
 ## 👥 Tim Pengembang
 
