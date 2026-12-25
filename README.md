@@ -1,107 +1,81 @@
-# FitTrack
+# 🏃 FitTrack
 
-**FitTrack** is a web-based personal fitness and health tracker built with Laravel 13. It helps users record workouts, monitor body measurements, track fitness goals, and visualize their progress in one place.
+**Perjalanan fitness yang terukur.** Aplikasi web untuk mencatat latihan, memantau kondisi tubuh, dan melihat progres kebugaran, tanpa perlu smartwatch atau smartband.
 
-## Overview
+[![Demo](https://img.shields.io/badge/Demo-fittrack.my.id-39d353?style=flat-square)](https://fittrack.my.id/)
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?style=flat-square&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=flat-square&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL%20%2F%20MariaDB-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?style=flat-square&logo=bootstrap&logoColor=white)
 
-FitTrack is designed for people who exercise without relying on smartwatches or fitness bands. Users can manually record their activities and monitor their progress through a personal dashboard.
+## 📖 Tentang
 
-**Target users:** Students and young professionals who want to manage their fitness activities and health progress.
+FitTrack ditujukan untuk mahasiswa dan profesional muda yang ingin mengelola aktivitas olahraga dan kesehatannya. Proyek ini mendukung **SDG 3: Kehidupan Sehat dan Sejahtera**.
 
-**SDG Alignment:** Goal 3 – Good Health and Well-Being.
+## ✨ Fitur
 
-## Features
+**Akun**
+- Daftar dan masuk dengan email, Google, atau GitHub
+- Verifikasi email dengan kode 6 digit
+- Pengaturan profil, foto, dan kata sandi
 
-- **Authentication** – User registration, login, and logout.
-- **Personal Dashboard** – Overview of workout statistics, duration, and calories.
-- **Workout Management** – Create, view, update, and delete workout records, including photo evidence.
-- **Body Measurements** – Track body weight and other physical measurements.
-- **Fitness Goals** – Create and monitor personal fitness targets.
-- **Workout Categories** – Browse available workout categories and activities.
-- **Progress Charts** – Visualize weight trends and weekly workout duration.
-- **Data Export** – Download workout history in PDF and Excel formats.
-- **Workout Templates** – Save and reuse workout routines.
-- **Activity Tracking** – Monitor workout streaks, weekly summaries, and personal records.
-- **User Profile** – Manage personal information and profile pictures.
-- **Responsive UI** – Mobile-friendly interface with dark mode support.
+**Pencatatan**
+- Catatan latihan beserta foto bukti
+- Impor catatan latihan dari berkas CSV
+- Perkiraan kalori terbakar
+- Template latihan yang bisa dipakai ulang
+- Pengukuran tubuh dan target kebugaran
 
-Each user can only access and manage their own personal data.
+**Pemantauan**
+- Dashboard ringkasan latihan
+- Grafik berat badan dan durasi latihan
+- Streak, ringkasan mingguan, dan rekor pribadi
+- Ekspor riwayat ke PDF dan Excel
 
-## Tech Stack
+**Tampilan**
+- Responsif di ponsel dan desktop
+- Mendukung mode gelap
 
-| Technology | Purpose |
+## 🛠️ Teknologi
+
+| Teknologi | Kegunaan |
 |---|---|
-| Laravel 13 | Backend framework |
-| PHP 8.3+ | Programming language |
-| MariaDB / MySQL | Database |
-| Bootstrap 5 | Frontend framework |
-| Bootstrap Icons | Interface icons |
-| Vite | Frontend asset bundling |
-| Chart.js | Data visualization |
-| Yajra DataTables | Data table management |
-| SweetAlert | Notifications |
-| Laravel Excel | Excel export |
-| Laravel DomPDF | PDF export |
+| Laravel 13 | Framework backend |
+| MySQL / MariaDB | Basis data |
+| Bootstrap 5 dan Bootstrap Icons | Antarmuka |
+| Vite | Bundling aset |
+| Chart.js | Visualisasi data |
+| Laravel Socialite | Login Google dan GitHub |
+| Yajra DataTables | Pengelolaan tabel data |
+| SweetAlert | Notifikasi |
+| Laravel Excel dan DomPDF | Ekspor Excel dan PDF |
 
-## Database Structure
+## 🚀 Instalasi
 
-FitTrack uses eight main database tables:
+**Kebutuhan:** PHP 8.3+, Composer, Node.js, npm, serta MySQL atau MariaDB.
 
-- `users`
-- `kategori_latihan`
-- `latihan`
-- `log_latihan`
-- `pengukuran_tubuh`
-- `target`
-- `template_latihan`
-- `template_latihan_item`
-
-The database is structured using one-to-many relationships to connect users, workout activities, categories, measurements, goals, and workout templates.
-
-## Installation
-
-### Requirements
-
-- PHP 8.3 or newer
-- Composer
-- Node.js and npm
-- MySQL or MariaDB
-
-### Setup
-
-1. Clone the repository:
+1. Clone repositori:
 
    ```bash
    git clone https://github.com/CRE4MMM/fittrack.git
    cd fittrack
    ```
 
-2. Install dependencies:
+2. Pasang dependensi:
 
    ```bash
    composer install
    npm install
    ```
 
-3. Create the environment file:
+3. Buat berkas `.env` (di Windows CMD gunakan `copy` sebagai pengganti `cp`):
 
    ```bash
    cp .env.example .env
-   ```
-
-   On Windows CMD:
-
-   ```cmd
-   copy .env.example .env
-   ```
-
-4. Generate the application key:
-
-   ```bash
    php artisan key:generate
    ```
 
-5. Configure your database in the `.env` file:
+4. Buat basis data bernama `fittrack`, lalu sesuaikan `.env`:
 
    ```env
    DB_CONNECTION=mysql
@@ -112,41 +86,38 @@ The database is structured using one-to-many relationships to connect users, wor
    DB_PASSWORD=
    ```
 
-6. Create a database named `fittrack` in MySQL or MariaDB.
-
-7. Run migrations and seeders:
+5. Jalankan migrasi, seeder, dan siapkan aset:
 
    ```bash
    php artisan migrate --seed
-   ```
-
-8. Create the storage symbolic link:
-
-   ```bash
    php artisan storage:link
-   ```
-
-9. Build frontend assets:
-
-   ```bash
    npm run build
    ```
 
-10. Start the development server:
+6. Jalankan aplikasi, lalu buka `http://127.0.0.1:8000`:
 
-    ```bash
-    php artisan serve
-    ```
+   ```bash
+   php artisan serve
+   ```
 
-11. Open the application:
+### Konfigurasi Opsional
 
-    ```text
-    http://127.0.0.1:8000
-    ```
+Isi variabel berikut di `.env` agar pengiriman email dan login sosial berfungsi:
 
-## Project Team
+```env
+MAIL_USERNAME=
+MAIL_PASSWORD=
 
-| Name | GitHub |
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+```
+
+## 👥 Tim Pengembang
+
+| Nama | GitHub |
 |---|---|
 | Muhammad Haidar Iqbaal | [@CRE4MMM](https://github.com/CRE4MMM) |
 | Rafaelino Widya Syahputra | [@SkyDreams21](https://github.com/SkyDreams21) |
@@ -155,4 +126,4 @@ The database is structured using one-to-many relationships to connect users, wor
 
 ---
 
-**FitTrack** – Track your activities. Monitor your progress. Stay healthy.
+<p align="center"><b>FitTrack</b>: catat aktivitasmu, pantau progresmu, tetap sehat.</p>
