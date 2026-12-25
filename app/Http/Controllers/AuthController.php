@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class AuthController extends Controller
@@ -18,6 +19,7 @@ class AuthController extends Controller
 
         $user = User::create($data);
         Auth::login($user);
+        Cookie::queue(Cookie::forever('masuk_via', 'email'));
         $request->session()->regenerate();
         rescue(fn () => $user->sendEmailVerificationNotification());
         Alert::success('Berhasil', 'Akun sudah dibuat. Masukkan kode dari email.');
@@ -32,25 +34,11 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (! Auth::validate($data)) {
+        if (! Auth::attempt($data, $request->boolean('ingat'))) {
             return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');
         }
 
-        $user = User::where('email', $data['email'])->firstOrFail();
-
-        if ($user->otp_aktif) {
-            try {
-                OtpController::kirim($request, $user, $request->boolean('ingat'));
-            } catch (\Throwable $e) {
-                report($e);
-
-                return back()->withErrors(['email' => 'Kode OTP gagal dikirim. Coba lagi.'])->onlyInput('email');
-            }
-
-            return redirect()->route('otp.form');
-        }
-
-        Auth::login($user, $request->boolean('ingat'));
+        Cookie::queue(Cookie::forever('masuk_via', 'email'));
 
         $request->session()->regenerate();
 

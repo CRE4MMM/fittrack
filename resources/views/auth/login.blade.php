@@ -60,6 +60,11 @@
                             @error('password') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                         </div>
 
+                        <div class="form-check mb-3">
+                            <input type="checkbox" id="ingat" name="ingat" value="1" class="form-check-input" @checked(old('ingat'))>
+                            <label for="ingat" class="form-check-label">Tetap masuk selama 30 hari</label>
+                        </div>
+
                         <button class="btn btn-primary btn-lg w-100">Masuk</button>
                     </form>
 
@@ -81,6 +86,15 @@
     (function () {
         const tombol = document.getElementById('tampilkanSandi');
         const kolom = document.getElementById('password');
+
+        // Tombol Google dan GitHub ikut membawa pilihan "Tetap masuk"
+        document.querySelectorAll('[data-sosial]').forEach(function (link) {
+            link.addEventListener('click', function () {
+                const url = new URL(link.href);
+                url.searchParams.set('ingat', document.getElementById('ingat').checked ? '1' : '0');
+                link.href = url.toString();
+            });
+        });
 
         tombol.addEventListener('click', function () {
             const tampil = kolom.type === 'password';

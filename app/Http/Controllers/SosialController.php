@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
@@ -14,8 +15,11 @@ class SosialController extends Controller
 {
     public const PENYEDIA = ['google' => 'Google', 'github' => 'GitHub'];
 
-    public function arahkan(string $penyedia)
+    public function arahkan(Request $request, string $penyedia)
     {
+        // Pilihan "Tetap masuk" disimpan selama pengguna berada di halaman penyedia
+        $request->session()->put('ingat', $request->boolean('ingat'));
+
         return Socialite::driver($penyedia)->redirect();
     }
 
@@ -77,7 +81,6 @@ class SosialController extends Controller
                         'email_verified_at' => now(),
                         'google_id' => null,
                         'github_id' => null,
-                        'otp_aktif' => false,
                     ]);
 
                     if (config('session.driver') === 'database') {
@@ -89,19 +92,8 @@ class SosialController extends Controller
             }
         }
 
-        if ($user->otp_aktif) {
-            try {
-                OtpController::kirim($request, $user, false);
-            } catch (\Throwable $e) {
-                report($e);
-
-                return $this->gagal('Kode OTP gagal dikirim. Coba lagi.');
-            }
-
-            return redirect()->route('otp.form');
-        }
-
-        Auth::login($user);
+        Auth::login($user, $request->session()->pull('ingat', false));
+        Cookie::queue(Cookie::forever('masuk_via', $penyedia));
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard'));
