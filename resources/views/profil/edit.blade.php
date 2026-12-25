@@ -72,19 +72,24 @@
             </div>
         </div>
 
-        @if ($user->hasVerifiedEmail())
-            <div class="card mt-4">
-                <div class="card-body">
-                    <h2 class="h5 mb-2">Kode OTP saat masuk</h2>
-                    <p class="text-body-secondary">Status: {{ $user->otp_aktif ? 'aktif' : 'mati' }}. Jika aktif, setiap masuk perlu kode dari email.</p>
-                    <form method="POST" action="{{ route('profil.otp') }}">
-                        @csrf
-                        @method('PUT')
-                        <button class="btn btn-outline-primary">{{ $user->otp_aktif ? 'Matikan OTP' : 'Aktifkan OTP' }}</button>
-                    </form>
-                </div>
+        <div class="card mt-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Cara masuk</h2>
+                @php
+                    $daftarCara = ['email' => ['Email dan password', 'envelope'], 'google' => ['Google', 'google'], 'github' => ['GitHub', 'github']];
+                    $cara = $daftarCara[request()->cookie('masuk_via')] ?? null;
+                @endphp
+                @if ($cara)
+                    <p class="mb-2">Kamu masuk lewat <strong><i class="bi bi-{{ $cara[1] }}"></i> {{ $cara[0] }}</strong></p>
+                @else
+                    <p class="mb-2">Keluar lalu masuk lagi untuk melihat cara masukmu.</p>
+                @endif
+                <p class="small text-body-secondary mb-0">
+                    Google: {{ $user->google_id ? 'tersambung' : 'belum tersambung' }}.
+                    GitHub: {{ $user->github_id ? 'tersambung' : 'belum tersambung' }}.
+                </p>
             </div>
-        @endif
+        </div>
     </div>
 </div>
 @endsection

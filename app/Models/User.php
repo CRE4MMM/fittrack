@@ -14,7 +14,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $fillable = ['nama', 'email', 'password', 'foto_profil', 'tanggal_lahir', 'tinggi_badan', 'tema'];
     protected $attributes = ['punya_password' => true];
     protected $hidden = ['password', 'remember_token'];
-    protected $casts = ['password' => 'hashed', 'email_verified_at' => 'datetime', 'otp_aktif' => 'boolean', 'punya_password' => 'boolean', 'tanggal_lahir' => 'date'];
+    protected $casts = ['password' => 'hashed', 'email_verified_at' => 'datetime', 'punya_password' => 'boolean', 'tanggal_lahir' => 'date'];
 
     public function logLatihan() { return $this->hasMany(LogLatihan::class); }
     public function pengukuranTubuh() { return $this->hasMany(PengukuranTubuh::class); }

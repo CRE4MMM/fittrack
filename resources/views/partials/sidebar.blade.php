@@ -1,7 +1,7 @@
 @auth
 <header class="fit-top sticky-top d-flex align-items-center gap-2 px-3 mb-4">
     <button class="btn btn-sm btn-outline-secondary d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Buka menu"><i class="bi bi-list"></i></button>
-    <strong class="me-auto">@yield('title', 'FitTrack')</strong>
+    <a href="{{ route('dashboard') }}" class="fw-bold text-body text-decoration-none me-auto" title="Ke dashboard">@yield('title', 'FitTrack')</a>
     <form method="POST" action="{{ route('tema') }}">@csrf
         <button class="btn btn-sm btn-outline-secondary" aria-label="Ganti tema"><i class="bi {{ auth()->user()->tema === 'dark' ? 'bi-sun' : 'bi-moon-stars' }}"></i></button>
     </form>
